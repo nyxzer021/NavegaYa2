@@ -48,4 +48,15 @@ class AdminPanelSmokeTest extends TestCase
             $this->get(route($routeName))->assertOk()->assertSee('<title>'.$title.'</title>', false);
         }
     }
+
+    public function test_the_super_admin_menu_lists_ticket_sales_only_once(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::firstOrCreate(['code' => 'super_admin'], ['name' => 'Super administrador']));
+
+        $this->actingAs($admin)->get(route('admin.claims.index'))
+            ->assertOk()
+            ->assertDontSee('href="'.route('admin.reports.index').'"', false)
+            ->assertSee('href="'.route('admin.sales.index').'"', false);
+    }
 }

@@ -91,7 +91,7 @@ class CompanyPortalMenuTest extends TestCase
                 'Conexiones de pago',
                 'Canales y ventas',
                 'Ventas de pasajes',
-                'Reportes',
+                'Ingresos por cargo de servicio',
                 'Operación',
                 'Flota por validar',
                 'Supervisión de salidas',
