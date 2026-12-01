@@ -624,3 +624,43 @@ table{width:100%;border-collapse:collapse}th{background:#f4f8f6;color:var(--ny-t
 @media(min-width:700px){.ny-cash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ny-cash-list li{grid-template-columns:1.2fr 1.6fr auto auto;align-items:center}}
 @media(max-width:699px){.ny-cash-hero{display:grid}.ny-cash input,.ny-cash select,.ny-cash button,.ny-cash-btn,.ny-cash-list a{min-height:44px;width:100%}}
 @media print{.ny-cash-slip button{display:none}}
+/* Diseño moderno de paneles: cajas claras con borde suave, sombra ligera e íconos de color. */
+:root{--ny-card-radius:18px;--ny-card-line:#dcebe4;--ny-card-shadow:0 1px 2px rgba(6,44,33,.05),0 10px 26px -16px rgba(6,44,33,.24);--ny-card-shadow-hover:0 2px 4px rgba(6,44,33,.06),0 18px 36px -18px rgba(6,44,33,.34)}
+.ny-ui-card,.ny-ui-kpi,.ny-ui-table,.ny-ui-money,.ny-metric{border-color:var(--ny-card-line)!important;border-radius:var(--ny-card-radius)!important;box-shadow:var(--ny-card-shadow)}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main :is(.rounded-xl,.rounded-2xl,.rounded-3xl).border.bg-white:not(input,select,textarea,button,a.inline-flex),
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main .ny-panel{border-color:var(--ny-card-line);box-shadow:var(--ny-card-shadow)}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main .rounded-2xl.border.bg-white:not(input,select,textarea,button,a.inline-flex){border-radius:var(--ny-card-radius)}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main a:is(.rounded-xl,.rounded-2xl,.rounded-3xl).border.bg-white,
+a.ny-metric{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main a:is(.rounded-xl,.rounded-2xl,.rounded-3xl).border.bg-white:hover,
+a.ny-metric:hover{transform:translateY(-2px);border-color:#b9dccd!important;box-shadow:var(--ny-card-shadow-hover)}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main thead th{background:#f1f8f4;color:#3f6157}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main tbody tr{transition:background-color .15s ease}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main tbody tr:hover{background:#f5fbf8}
+:is(.ny-admin-portal,.ny-company-portal,.ny-marketplace-portal) main :is(span.grid.place-items-center,span[class*="text-xl"],span[class*="text-2xl"],span[class*="text-4xl"]):empty{display:none}
+.ny-metric{position:relative;gap:.15rem}
+.ny-metric .ny-icon-chip{margin-bottom:.45rem}
+.ny-icon-chip{display:inline-grid;width:34px;height:34px;flex:none;place-items:center;border-radius:11px;color:#fff;background:#1D9E75;box-shadow:0 6px 14px -8px rgba(6,44,33,.6)}
+.ny-icon-chip.is-leaf{background:#1D9E75}.ny-icon-chip.is-sun{background:#EF9F27}.ny-icon-chip.is-river{background:#378ADD}.ny-icon-chip.is-coral{background:#E24B4A}.ny-icon-chip.is-violet{background:#7F77DD}.ny-icon-chip.is-slate{background:#5F5E5A}
+.ny-ui-kpi{position:relative;justify-content:flex-start;gap:2px}
+.ny-ui-kpi .ny-icon-chip{margin-bottom:8px}
+.ny-ui-kpi.is-leaf{border-color:#d9ebe3!important}.ny-ui-kpi.is-sun{border-color:#f3e2c0!important}.ny-ui-kpi.is-river{border-color:#cfe2f5!important}.ny-ui-kpi.is-coral{border-color:#f5d0d0!important}.ny-ui-kpi.is-violet{border-color:#dcd9f7!important}
+.ny-ui-kpi.is-leaf span{color:#0F6E56}.ny-ui-kpi.is-sun span{color:#854F0B}.ny-ui-kpi.is-river span{color:#185FA5}.ny-ui-kpi.is-coral span{color:#A32D2D}.ny-ui-kpi.is-violet span{color:#534AB7}
+
+/* Visor de fotos en grande (lightbox). Se activa con data-lightbox en una imagen o enlace. */
+[data-lightbox]{cursor:zoom-in}
+.ny-lightbox{position:fixed;inset:0;z-index:200;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(3,22,17,.92);backdrop-filter:blur(4px);color:#fff;animation:ny-lb-in .18s ease}
+.ny-lightbox[hidden]{display:none}
+.ny-lightbox-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:13px;font-weight:700}
+.ny-lightbox-stage{display:grid;min-height:0;place-items:center;padding:0 56px}
+.ny-lightbox-stage img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.ny-lightbox-stage iframe{width:min(960px,100%);height:100%;border:0;border-radius:14px;background:#fff}
+.ny-lightbox-caption{min-height:44px;padding:10px 16px 16px;text-align:center;font-size:13px;color:#cce4da}
+.ny-lightbox button{display:inline-grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:22px;line-height:1}
+.ny-lightbox button:hover{background:rgba(255,255,255,.18)}
+.ny-lightbox-prev,.ny-lightbox-next{position:absolute;top:50%;transform:translateY(-50%)}
+.ny-lightbox-prev{left:10px}.ny-lightbox-next{right:10px}
+.ny-lightbox-actions{display:flex;gap:8px}
+.ny-lightbox-actions a{display:inline-flex;height:44px;align-items:center;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:0 14px;color:#fff;text-decoration:none}
+@keyframes ny-lb-in{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){.ny-lightbox-stage{padding:0 8px}.ny-lightbox-prev,.ny-lightbox-next{top:auto;bottom:12px;transform:none}}

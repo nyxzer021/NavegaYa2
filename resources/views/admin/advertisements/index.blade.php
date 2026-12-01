@@ -31,7 +31,7 @@
     <div class="flex snap-x gap-3 overflow-x-auto p-4">
         @forelse($carouselAds as $ad)
         <article class="relative h-44 min-w-[280px] snap-start overflow-hidden rounded-xl bg-emerald-950 sm:min-w-[360px]">
-            @if($ad->creative_url)<img src="{{ $ad->creative_url }}" class="absolute inset-0 h-full w-full object-cover" alt="Portada de {{ $ad->business_name }}">@endif
+            @if($ad->creative_url)<img data-lightbox="carrusel" src="{{ $ad->creative_url }}" class="absolute inset-0 h-full w-full object-cover" alt="Portada de {{ $ad->business_name }}">@endif
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent"></div>
             <div class="absolute inset-x-0 bottom-0 p-4 text-white"><span class="rounded-full bg-amber-400 px-2 py-1 text-[8px] font-black text-slate-950">PATROCINADO</span><h3 class="mt-2 text-sm font-black">{{ $ad->title ?: $ad->business_name }}</h3><p class="mt-1 text-[9px] text-white/70">{{ $ad->business_name }} · {{ number_format($ad->views) }} vistas</p></div>
         </article>
@@ -49,7 +49,7 @@
 @forelse($ads as $ad)
 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="flex gap-3 p-4">
-        <div class="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100">@if($ad->creative_url)<img src="{{ $ad->creative_url }}" class="h-full w-full object-cover" alt="">@else<div class="grid h-full place-items-center text-2xl"></div>@endif</div>
+        <div class="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100">@if($ad->creative_url)<img data-lightbox="anuncios" src="{{ $ad->creative_url }}" class="h-full w-full object-cover" alt="">@else<div class="grid h-full place-items-center text-2xl"></div>@endif</div>
         <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 class="truncate text-sm font-black text-slate-950">{{ $ad->business_name }}</h2><span class="rounded-full px-2 py-1 text-[8px] font-black {{ $ad->status==='active'?'bg-emerald-50 text-emerald-700':($ad->status==='lead_pending'?'bg-amber-50 text-amber-700':'bg-slate-100 text-slate-600') }}">{{ \App\Support\PanelLabel::status($ad->status) }}</span></div><p class="mt-1 line-clamp-1 text-[10px] text-slate-500">{{ $ad->title ?: 'Sin título comercial' }}</p><p class="mt-2 text-[9px] text-slate-400">{{ collect($ad->placements)->map(fn($p)=>$placements[$p]??$p)->join(' · ') ?: 'Sin ubicación' }} · {{ number_format($ad->views) }} vistas · {{ number_format($ad->clicks) }} clics</p></div>
     </div>
     <div class="flex items-center justify-between border-t border-slate-100 px-4 py-2.5"><span class="text-[9px] font-semibold text-slate-400">{{ $ad->starts_on?->format('d/m/Y') ?: 'Sin inicio' }} — {{ $ad->ends_on?->format('d/m/Y') ?: 'Sin fin' }}</span><div class="flex gap-2">@if($ad->status==='lead_pending')<form method="POST" action="{{ route('admin.advertisements.approve',$ad) }}">@csrf @method('PATCH')<button class="rounded-lg bg-emerald-700 px-3 py-2 text-[9px] font-black text-white">Aprobar</button></form>@elseif($ad->status==='active')<form method="POST" action="{{ route('admin.advertisements.pause',$ad) }}">@csrf @method('PATCH')<button class="rounded-lg bg-slate-100 px-3 py-2 text-[9px] font-black">Pausar</button></form>@else<form method="POST" action="{{ route('admin.advertisements.resume',$ad) }}">@csrf @method('PATCH')<button class="rounded-lg bg-emerald-700 px-3 py-2 text-[9px] font-black text-white">Reactivar</button></form>@endif</div></div>

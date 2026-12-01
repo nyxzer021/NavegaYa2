@@ -171,15 +171,15 @@
                 <div class="px-2 py-3"><p class="text-[9px] font-black uppercase tracking-[.16em] text-emerald-700">Control operativo</p><h3 data-analysis-title class="mt-1 text-sm font-black">Transporte</h3><p data-analysis-copy class="mt-1 text-[9px] leading-4 text-slate-400">Indicadores separados por modalidad y función.</p></div>
                 <nav id="transportSubnav" class="flex gap-1 overflow-x-auto md:flex-col" role="tablist" aria-label="Áreas de transporte">
                 @foreach([
-                    ['resumen','▦','Resumen','bg-white text-slate-950'],
-                    ['fluvial','','Fluvial','bg-emerald-500 text-emerald-950'],
-                    ['aereo','','Aéreo','bg-sky-400 text-sky-950'],
-                    ['empresas','▥','Empresas','bg-violet-400 text-violet-950'],
-                    ['finanzas','S/','Ventas y finanzas','bg-amber-400 text-amber-950'],
-                    ['carga','◆','Carga','bg-orange-400 text-orange-950']
+                    ['resumen','dashboard','Resumen','bg-white text-slate-950'],
+                    ['fluvial','sailboat','Fluvial','bg-emerald-500 text-emerald-950'],
+                    ['aereo','plane','Aéreo','bg-sky-400 text-sky-950'],
+                    ['empresas','store','Empresas','bg-violet-400 text-violet-950'],
+                    ['finanzas','cash','Ventas y finanzas','bg-amber-400 text-amber-950'],
+                    ['carga','parcels','Carga','bg-orange-400 text-orange-950']
                 ] as [$key,$icon,$label,$activeClass])
                     <button type="button" role="tab" data-dashboard-tab="{{ $key }}" data-active-class="{{ $activeClass }}" aria-selected="{{ $key === 'resumen' ? 'true' : 'false' }}" class="inline-flex min-h-10 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-[10px] font-black text-slate-600 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70">
-                        <span class="grid h-6 w-6 place-items-center rounded-lg bg-white/10">{{ $icon }}</span><span>{{ $label }}</span>
+                        <span class="grid h-6 w-6 place-items-center rounded-lg bg-white/10"><x-ui.icon :name="$icon" class="h-3.5 w-3.5" /></span><span>{{ $label }}</span>
                     </button>
                 @endforeach
                 </nav>
@@ -201,8 +201,8 @@
                 <article class="rounded-xl border border-slate-200 p-4">
                     <div class="flex items-center justify-between"><div><p class="text-[9px] font-black uppercase tracking-wider text-emerald-700">Pulso de hoy</p><h4 class="text-sm font-black text-slate-900">Continuidad del marketplace</h4></div><a href="{{ route('admin.itineraries.index') }}" class="text-[9px] font-black text-emerald-700">Abrir operación →</a></div>
                     <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                        @foreach([['Salidas del día',$todaysDeparturesCount,''],['Realizadas',$departedDeparturesToday,''],['Pendientes',$pendingDeparturesToday,'◷'],['Canceladas',$cancelledDeparturesToday,''],['Reprogramadas',$rescheduledDeparturesToday,'↻'],['Ocupación',number_format($todayOccupancyRate,1).'%','◔']] as $pulse)
-                            <div class="rounded-xl bg-slate-50 px-2 py-3 text-center"><span>{{ $pulse[2] }}</span><strong class="mt-1 block text-lg font-black">{{ $pulse[1] }}</strong><span class="text-[8px] font-bold uppercase text-slate-400">{{ $pulse[0] }}</span></div>
+                        @foreach([['Salidas del día',$todaysDeparturesCount,'departures'],['Realizadas',$departedDeparturesToday,'check'],['Pendientes',$pendingDeparturesToday,'clock'],['Canceladas',$cancelledDeparturesToday,'close'],['Reprogramadas',$rescheduledDeparturesToday,'arrow-right-left'],['Ocupación',number_format($todayOccupancyRate,1).'%','armchair']] as $pulse)
+                            <div class="rounded-xl bg-slate-50 px-2 py-3 text-center"><x-ui.icon :name="$pulse[2]" class="mx-auto h-4 w-4 text-emerald-700" /><strong class="mt-1 block text-lg font-black">{{ $pulse[1] }}</strong><span class="text-[8px] font-bold uppercase text-slate-400">{{ $pulse[0] }}</span></div>
                         @endforeach
                     </div>
                 </article>
@@ -216,8 +216,8 @@
 
         <div data-dashboard-panel="fluvial" data-dashboard-area="transporte" role="tabpanel" hidden class="grid w-full min-w-0 gap-4 bg-emerald-50/30 p-4 xl:grid-cols-[1fr_1.4fr]">
             <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-                @foreach([['Pasajes fluviales',$fluvialTicketsSold,'Vendidos en el período',''],['GMV fluvial','S/ '.number_format($fluvialGmv,2),$fluvialDeparturesCount.' salidas programadas',''],['Ocupación',number_format($fluvialOccupancyRate,1).'%',$fluvialSeatsOnDepartures.' de '.number_format($fluvialCapacity).' asientos en salidas del período','◔']] as $item)
-                    <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm"><span class="text-2xl">{{ $item[3] }}</span><strong class="mt-3 block text-3xl font-black text-emerald-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-emerald-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
+                @foreach([['Pasajes fluviales',$fluvialTicketsSold,'Vendidos en el período','ticket'],['GMV fluvial','S/ '.number_format($fluvialGmv,2),$fluvialDeparturesCount.' salidas programadas','cash'],['Ocupación',number_format($fluvialOccupancyRate,1).'%',$fluvialSeatsOnDepartures.' de '.number_format($fluvialCapacity).' asientos en salidas del período','armchair']] as $item)
+                    <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm"><span class="ny-icon-chip is-leaf"><x-ui.icon :name="$item[3]" class="h-4 w-4" /></span><strong class="mt-3 block text-3xl font-black text-emerald-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-emerald-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
                 @endforeach
             </div>
             <div class="grid min-w-0 gap-4 xl:grid-cols-[1.35fr_1fr]">
@@ -229,8 +229,8 @@
 
         <div data-dashboard-panel="aereo" data-dashboard-area="transporte" role="tabpanel" hidden class="grid w-full min-w-0 gap-4 bg-sky-50/30 p-4 xl:grid-cols-[1fr_1.4fr]">
             <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-                @foreach([['Pasajes aéreos',$airTicketsSold,'Vendidos en el período',''],['GMV aéreo','S/ '.number_format($airGmv,2),$airDeparturesCount.' vuelos programados',''],['Ocupación',number_format($airOccupancyRate,1).'%',$airSeatsOnDepartures.' de '.number_format($airCapacity).' asientos en vuelos del período','◔']] as $item)
-                    <article class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm"><span class="text-2xl">{{ $item[3] }}</span><strong class="mt-3 block text-3xl font-black text-sky-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-sky-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
+                @foreach([['Pasajes aéreos',$airTicketsSold,'Vendidos en el período','ticket'],['GMV aéreo','S/ '.number_format($airGmv,2),$airDeparturesCount.' vuelos programados','cash'],['Ocupación',number_format($airOccupancyRate,1).'%',$airSeatsOnDepartures.' de '.number_format($airCapacity).' asientos en vuelos del período','armchair']] as $item)
+                    <article class="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm"><span class="ny-icon-chip is-river"><x-ui.icon :name="$item[3]" class="h-4 w-4" /></span><strong class="mt-3 block text-3xl font-black text-sky-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-sky-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
                 @endforeach
             </div>
             <div class="grid min-w-0 gap-4 xl:grid-cols-[1.35fr_1fr]">
@@ -242,8 +242,8 @@
 
         <div data-dashboard-panel="finanzas" data-dashboard-area="transporte" role="tabpanel" hidden class="ny-enterprise-layout grid w-full min-w-0 gap-4 bg-amber-50/30 p-4">
             <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-                @foreach([['GMV procesado','S/ '.number_format($grossSales,2),'Ventas confirmadas',''],['Comisión de pasajes','S/ '.number_format($netCommission,2),'Ingreso NavegaYA por boletos','%'],['Anuncios cobrados','S/ '.number_format($advertisingIncome,2),'Planes de empresas',''],['Comisión pendiente','S/ '.number_format($commissionReceivable,2),'Pendiente de cobro','']] as $item)
-                    <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm"><span class="text-2xl">{{ $item[3] }}</span><strong class="mt-3 block text-3xl font-black text-slate-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-amber-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
+                @foreach([['GMV procesado','S/ '.number_format($grossSales,2),'Ventas confirmadas','cash'],['Comisión de pasajes','S/ '.number_format($netCommission,2),'Ingreso NavegaYA por boletos','wallet'],['Anuncios cobrados','S/ '.number_format($advertisingIncome,2),'Planes de empresas','megaphone'],['Comisión pendiente','S/ '.number_format($commissionReceivable,2),'Pendiente de cobro','clock']] as $item)
+                    <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm"><span class="ny-icon-chip is-sun"><x-ui.icon :name="$item[3]" class="h-4 w-4" /></span><strong class="mt-3 block text-3xl font-black text-slate-950">{{ $item[1] }}</strong><span class="text-[10px] font-black uppercase text-amber-800">{{ $item[0] }}</span><p class="mt-1 text-[9px] text-slate-500">{{ $item[2] }}</p></article>
                 @endforeach
             </div>
             <div class="grid min-w-0 gap-4 xl:grid-cols-1"><article class="rounded-xl border border-amber-200 bg-white p-4"><h4 class="text-xs font-black">Ingreso para decidir</h4><p class="text-[9px] text-slate-400">Soles de pasajes, comisión de NavegaYA y anuncios cobrados.</p><div class="h-56"><canvas id="financeTrendChart"></canvas></div></article><article class="rounded-xl border border-amber-200 bg-white p-4"><h4 class="text-xs font-black">Canales de cobro</h4><p class="text-[9px] text-slate-400">Soles por medio de pago, sin agrupar lo que no coincide.</p><div class="h-56"><canvas id="paymentMethodsChart"></canvas></div></article></div>
@@ -266,8 +266,8 @@
             <aside class="ny-dashboard-rail bg-violet-50 p-3 text-violet-950">
                 <div class="px-2 py-3"><p class="text-[9px] font-black uppercase tracking-[.16em] text-violet-700">Unidad comercial</p><h3 class="mt-1 text-sm font-black">Publicidad</h3><p class="mt-1 text-[9px] leading-4 text-violet-700/70">Anunciantes, contratos, campañas e impacto.</p></div>
                 <nav class="flex gap-1 overflow-x-auto md:flex-col" aria-label="Secciones de publicidad">
-                    @foreach([['resumen','▦','Resumen'],['anunciantes','','Anunciantes'],['solicitudes','','Solicitudes'],['campanas','','Planes y suscripciones'],['directorio','','Directorio'],['rendimiento','','Rendimiento']] as [$key,$icon,$label])
-                        <button type="button" data-ad-tab="{{ $key }}" aria-selected="{{ $key==='resumen'?'true':'false' }}" class="inline-flex min-h-10 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-left text-[9px] font-black text-fuchsia-100 hover:bg-white/10"><span class="grid h-6 w-6 place-items-center rounded-lg bg-white/10">{{ $icon }}</span>{{ $label }}</button>
+                    @foreach([['resumen','dashboard','Resumen'],['anunciantes','','Anunciantes'],['solicitudes','','Solicitudes'],['campanas','','Planes y suscripciones'],['directorio','','Directorio'],['rendimiento','','Rendimiento']] as [$key,$icon,$label])
+                        <button type="button" data-ad-tab="{{ $key }}" aria-selected="{{ $key==='resumen'?'true':'false' }}" class="inline-flex min-h-10 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-left text-[9px] font-black text-fuchsia-100 hover:bg-white/10"><span class="grid h-6 w-6 place-items-center rounded-lg bg-white/10"><x-ui.icon :name="$icon" class="h-3.5 w-3.5" /></span>{{ $label }}</button>
                     @endforeach
                 </nav>
             </aside>

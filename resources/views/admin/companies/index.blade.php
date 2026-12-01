@@ -19,14 +19,14 @@
     <x-slot:metrics>
         @php
             $kpis = [
-                ['Solicitudes de afiliación', $pendingAffiliations->count(), 'Empresas pendientes de validación', '', 'text-amber-600'],
-                ['Empresas registradas', $companies->total(), 'Directorio administrativo', '', 'text-slate-950'],
-                ['Flota por validar', $pendingVesselReviews->count(), 'Unidades pendientes de habilitación', '', 'text-emerald-700'],
-                ['Acuerdos configurados', (int) $commissionSummary->sum('operators_count'), 'Operadores con comisión vigente', '', 'text-violet-700'],
+                ['Solicitudes de afiliación', $pendingAffiliations->count(), 'Empresas pendientes de validación', 'bell', 'text-amber-600', 'sun'],
+                ['Empresas registradas', $companies->total(), 'Directorio administrativo', 'store', 'text-slate-950', 'leaf'],
+                ['Flota por validar', $pendingVesselReviews->count(), 'Unidades pendientes de habilitación', 'fleet', 'text-emerald-700', 'river'],
+                ['Acuerdos configurados', (int) $commissionSummary->sum('operators_count'), 'Operadores con comisión vigente', 'scale', 'text-violet-700', 'violet'],
             ];
         @endphp
         @foreach($kpis as $kpi)
-            <article class="min-h-32 border-b border-r border-slate-200 p-4 xl:border-b-0"><div class="flex items-start justify-between gap-3"><span class="text-[10px] font-black uppercase tracking-wider text-slate-400">{{ $kpi[0] }}</span><span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white">{{ $kpi[3] }}</span></div><p class="mt-3 text-2xl font-black {{ $kpi[4] }}">{{ $kpi[1] }}</p><span class="text-[10px] font-semibold text-slate-400">{{ $kpi[2] }}</span></article>
+            <article class="min-h-32 border-b border-r border-slate-200 p-4 xl:border-b-0"><div class="flex items-start justify-between gap-3"><span class="text-[10px] font-black uppercase tracking-wider text-slate-400">{{ $kpi[0] }}</span><span class="ny-icon-chip is-{{ $kpi[5] }}"><x-ui.icon :name="$kpi[3]" class="h-4 w-4" /></span></div><p class="mt-3 text-2xl font-black {{ $kpi[4] }}">{{ $kpi[1] }}</p><span class="text-[10px] font-semibold text-slate-400">{{ $kpi[2] }}</span></article>
         @endforeach
     </x-slot:metrics>
 

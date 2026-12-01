@@ -64,7 +64,7 @@
                     <article class="overflow-hidden rounded-2xl border border-slate-200">
                         <div class="aspect-[16/9] bg-slate-100">
                             @if($campaign->creative_url)
-                                <img src="{{ $campaign->creative_url }}" class="h-full w-full object-cover" alt="{{ $campaign->title }}">
+                                <img data-lightbox="campanas" src="{{ $campaign->creative_url }}" class="h-full w-full object-cover" alt="{{ $campaign->title }}">
                             @endif
                         </div>
                         <div class="space-y-3 p-4">

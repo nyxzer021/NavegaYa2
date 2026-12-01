@@ -80,21 +80,25 @@
             <p class="ny-lead">Cifras calculadas con los pagos confirmados. El embarque está en Salidas.</p>
             <div class="ny-metrics cols-4">
                 <a href="{{ route('company.sales.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-leaf"><x-ui.icon name="ticket" class="h-4 w-4" /></span>
                     <span class="ny-k">Pasajes vendidos</span>
                     <strong>{{ $month['ticket_count'] }}</strong>
                     <span class="ny-h">S/ {{ number_format($month['ticket_amount'], 2) }} en {{ now()->translatedFormat('F') }}</span>
                 </a>
                 <article class="ny-metric">
+                    <span class="ny-icon-chip is-sun"><x-ui.icon name="clock" class="h-4 w-4" /></span>
                     <span class="ny-k">Pasajes pendientes</span>
                     <strong>{{ $month['pending_tickets'] }}</strong>
                     <span class="ny-h">Aún no se pagaron</span>
                 </article>
                 <a href="{{ route('company.departures.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-violet"><x-ui.icon name="arrow-right-left" class="h-4 w-4" /></span>
                     <span class="ny-k">Reprogramadas</span>
                     <strong>{{ $month['rescheduled'] }}</strong>
                     <span class="ny-h">Salidas del mes</span>
                 </a>
                 <a href="{{ route('support.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-coral"><x-ui.icon name="claims" class="h-4 w-4" /></span>
                     <span class="ny-k">Reclamos del mes</span>
                     <strong>{{ $month['claims'] }}</strong>
                     <span class="ny-h">Soporte de la empresa</span>
@@ -103,10 +107,12 @@
             <h4 class="mt-4 text-sm font-black text-slate-950">{{ __('company_portal.home.channels') }}</h4>
             <div class="ny-metrics cols-3">
                 <article class="ny-metric">
+                    <span class="ny-icon-chip is-river"><x-ui.icon name="smartphone" class="h-4 w-4" /></span>
                     <span class="ny-k">{{ __('company_portal.home.online') }}</span>
                     <strong>S/ {{ number_format($month['web_sales'], 2) }}</strong>
                 </article>
                 <article class="ny-metric">
+                    <span class="ny-icon-chip is-leaf"><x-ui.icon name="dock" class="h-4 w-4" /></span>
                     <span class="ny-k">{{ __('company_portal.home.dock') }}</span>
                     <strong>S/ {{ number_format($month['counter_sales'], 2) }}</strong>
                 </article>
@@ -118,15 +124,18 @@
             <p class="ny-lead">{{ $fleetPhrase }}</p>
             <div class="ny-metrics cols-3">
                 <a href="{{ route('company.fleet.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-river"><x-ui.icon name="fleet" class="h-4 w-4" /></span>
                     <span class="ny-k">Embarcaciones</span>
                     <strong class="!text-base !leading-snug">{{ $fleetPhrase }}</strong>
                 </a>
                 <a href="{{ route('company.fleet.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-sun"><x-ui.icon name="steering" class="h-4 w-4" /></span>
                     <span class="ny-k">En mantenimiento</span>
                     <strong>{{ $month['maintenance_vessels'] }}</strong>
                     <span class="ny-h">No salen a vender</span>
                 </a>
                 <article class="ny-metric">
+                    <span class="ny-icon-chip is-violet"><x-ui.icon name="armchair" class="h-4 w-4" /></span>
                     <span class="ny-k">Asientos de la flota</span>
                     <strong>{{ $month['seat_capacity'] }}</strong>
                     <span class="ny-h">Las que se pueden programar</span>
@@ -139,11 +148,13 @@
             <p class="ny-lead">Solo el resultado del día. Para marcar pasajeros, abre Embarque.</p>
             <div class="ny-metrics cols-3">
                 <a href="{{ route('company.departures.index') }}" class="ny-metric">
+                    <span class="ny-icon-chip is-leaf"><x-ui.icon name="departures" class="h-4 w-4" /></span>
                     <span class="ny-k">Salidas de hoy</span>
                     <strong>{{ $todayDepartureCount }}</strong>
                     <span class="ny-h">Zarpes con fecha de hoy</span>
                 </a>
                 <article class="ny-metric">
+                    <span class="ny-icon-chip is-river"><x-ui.icon name="users" class="h-4 w-4" /></span>
                     <span class="ny-k">Ocupación</span>
                     <strong>{{ $todayOccupancyLabel }}%</strong>
                     <span class="ny-h">{{ $todayConfirmedSeats }} de {{ $todaySeatCapacity }} {{ $todaySeatCapacity === 1 ? 'asiento' : 'asientos' }}</span>

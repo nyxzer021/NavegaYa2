@@ -19,7 +19,7 @@
                     {{ $item->methodLabel() }} · operación <strong>{{ $item->operation_number }}</strong> · pagado el {{ $item->paid_on?->format('d/m/Y') }}
                     <span class="block text-xs text-slate-500">Enviado por {{ $item->requester?->name ?? 'el negocio' }} el {{ $item->created_at->timezone(\App\Support\DepartureSchedule::ZONE)->format('d/m/Y H:i') }}</span>
                 </div>
-                <a href="{{ route('admin.advertising-subscriptions.vouchers.show', $item) }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-300 px-4 text-sm font-black text-violet-800 hover:bg-violet-50"><x-ui.icon name="receipts" class="h-4 w-4" />Ver comprobante</a>
+                <a href="{{ route('admin.advertising-subscriptions.vouchers.show', $item) }}" target="_blank" rel="noopener" data-lightbox="comprobantes" data-lightbox-caption="Comprobante de {{ $item->organization?->legal_name }}" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-300 px-4 text-sm font-black text-violet-800 hover:bg-violet-50"><x-ui.icon name="receipts" class="h-4 w-4" />Ver comprobante</a>
             </div>
             <div class="mt-3 flex flex-wrap items-end gap-3">
                 <form method="POST" action="{{ route('admin.advertising-subscriptions.vouchers.approve', $item) }}">
