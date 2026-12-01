@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>try{if(localStorage.getItem('navegaya.sidebar.hidden')==='1'){document.documentElement.classList.add('ny-sidebar-hidden')}}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .mk-nav-icon{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--c) 32%,transparent);color:color-mix(in srgb,var(--c) 25%,white);transition:background .15s ease,color .15s ease}
@@ -35,6 +36,7 @@
         <div class="mx-auto flex h-16 max-w-[1500px] items-center justify-between px-5">
             <div class="flex min-w-0 items-center gap-3">
             <button type="button" class="advertiser-menu-toggle" aria-controls="advertiser-sidebar" aria-expanded="false"><x-ui.icon name="menu" class="h-5 w-5" />Menú</button>
+            <button type="button" class="ny-sidebar-show is-dark" data-sidebar-show aria-label="Mostrar menú" title="Mostrar menú"><x-ui.icon name="menu" class="h-5 w-5" />Menú</button>
             <a href="{{ route('marketplace.dashboard') }}" class="flex items-center gap-3 font-black">
                 <span class="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-300 via-orange-400 to-fuchsia-600 shadow-lg shadow-orange-950/20" aria-hidden="true">
                     <svg viewBox="0 0 48 48" class="h-8 w-8" fill="none"><path d="M8 27h7l19-9v20l-19-8H8a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3Z" fill="white"/><path d="m15 30 3 10h7l-3-8" fill="#FDE68A"/><path d="M37 20c3 2 4 4 4 7s-1 5-4 7" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="26.5" r="2.5" fill="#7C2D12"/></svg>

@@ -2,6 +2,7 @@
 @php($adminInbox = $isSuperAdmin ? app(\App\Support\AdminRequestInbox::class)->summary() : ['total'=>0,'latest'=>collect()])
 @php($hasUnreadAdminInbox = $isSuperAdmin && $adminInbox['total'] > 0 && session('admin_inbox_seen_signature') !== app(\App\Support\AdminRequestInbox::class)->signature())
 <header class="ny-admin-header" style="display:flex;align-items:center;justify-content:flex-end;min-height:60px;padding:10px 24px;border-bottom:1px solid #dce7e2;">
+    <button type="button" class="ny-sidebar-show" style="margin-right:auto" data-sidebar-show aria-label="Mostrar menú" title="Mostrar menú"><x-ui.icon name="menu" class="h-5 w-5" />Menú</button>
     <div class="flex items-center gap-3">
         @if($isSuperAdmin)<details class="ny-account">
             <summary aria-label="Solicitudes pendientes" onclick="fetch('{{ route('admin.requests.mark-seen') }}',{method:'POST',headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'}});this.querySelector('[data-unread-badge]')?.remove()" class="relative grid h-10 w-10 place-items-center rounded-xl border border-emerald-900/10 bg-white shadow-sm hover:bg-emerald-50"><x-ui.icon name="bell" class="h-4 w-4" />@if($hasUnreadAdminInbox)<span data-unread-badge class="absolute -right-1.5 -top-1.5 grid min-h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[12.5px] font-black text-white">{{ $adminInbox['total']>99?'99+':$adminInbox['total'] }}</span>@endif</summary>

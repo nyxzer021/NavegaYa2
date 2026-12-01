@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>try{if(localStorage.getItem('navegaya.sidebar.hidden')==='1'){document.documentElement.classList.add('ny-sidebar-hidden')}}catch(e){}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -55,7 +56,7 @@
         .company-backdrop { display: none; }
         .company-content { padding: 24px; }
         .company-content h1 { margin: 0 0 16px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-        @media (max-width: 1023px) {
+        @media (max-width: 767px) {
             .company-menu-toggle, .company-close { display: inline-flex; }
             .company-sidebar { position: fixed; z-index: 70; top: 0; left: 0; width: min(280px, 88vw); transform: translateX(-105%); transition: transform .2s ease; }
             .company-sidebar.is-open { transform: none; }
@@ -97,6 +98,7 @@
                         <span class="block text-[12.5px] font-semibold text-white/70">{{ __('company_portal.portal') }}</span>
                     </span>
                 </a>
+                <button type="button" class="ny-sidebar-hide" data-sidebar-hide aria-label="Ocultar menú" title="Ocultar menú"><x-ui.icon name="chevron" /></button>
                 <button type="button" class="company-close" data-company-close aria-label="{{ __('company_portal.close_menu') }}"><x-ui.icon name="close" class="h-5 w-5" /></button>
             </div>
 
@@ -147,6 +149,7 @@
         <main class="company-main">
             <header class="company-top">
                 <button type="button" class="company-menu-toggle" aria-controls="company-sidebar" aria-expanded="false" aria-label="{{ __('company_portal.menu_button') }}"><x-ui.icon name="menu" class="h-5 w-5" /></button>
+                <button type="button" class="ny-sidebar-show" data-sidebar-show aria-label="Mostrar menú" title="Mostrar menú"><x-ui.icon name="menu" class="h-5 w-5" />Menú</button>
                 <p class="company-crumb">
                     @if($current && $current['group'])
                         {{ $current['group'] }} <span aria-hidden="true">›</span>
@@ -227,7 +230,7 @@
             });
             side.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
                 sessionStorage.setItem('ny-company-menu-scroll', String(side.scrollTop));
-                if (window.matchMedia('(max-width: 1023px)').matches) setOpen(false);
+                if (window.matchMedia('(max-width: 767px)').matches) setOpen(false);
             }));
         })();
         (() => {
