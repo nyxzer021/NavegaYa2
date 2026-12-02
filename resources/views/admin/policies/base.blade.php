@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('content')
 <div class="space-y-4">
-    <h1 class="ny-page-title">Políticas base</h1>
+    <x-admin.page-hero class="!mb-0" eyebrow="Contenido y moderación" title="Políticas base" description="Reglas generales del sitio que aplican a todas las empresas. Cada cambio se guarda como una versión nueva." />
     @if(session('success'))<p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{{ session('success') }}</p>@endif
     <form method="POST" action="{{ route('admin.base-policies.update') }}" class="space-y-3 rounded-2xl border bg-white p-4">
         @csrf

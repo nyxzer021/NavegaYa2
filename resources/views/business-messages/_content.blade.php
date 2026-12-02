@@ -4,7 +4,7 @@
     $typeLabel = $company ? ($organizationTypes[$company->type] ?? 'Empresa') : null;
 @endphp
 <div class="mx-auto max-w-7xl space-y-4">
-<header class="rounded-2xl bg-gradient-to-r from-emerald-950 to-slate-950 px-6 py-5 text-white"><p class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-300">Comunicación empresarial</p><h1 class="mt-1 text-xl font-black">Centro de mensajes</h1><p class="mt-1 text-xs text-slate-300">Consultas comerciales y coordinación directa con trazabilidad.</p></header>
+<x-admin.page-hero class="!mb-0" eyebrow="Comunicación empresarial" title="Centro de mensajes" description="Consultas comerciales y coordinación directa con trazabilidad." />
 @if(session('success'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800"> {{session('success')}}</div>@endif
 @if($errors->any())<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-700">{{$errors->first()}}</div>@endif
 <div class="grid gap-4 xl:grid-cols-[350px_minmax(0,1fr)]">

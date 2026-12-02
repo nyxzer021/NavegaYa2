@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<h1 class="ny-page-title mb-4">Políticas de empresas</h1>
+<x-admin.page-hero eyebrow="Contenido y moderación" title="Políticas de empresas" description="Políticas de viaje que publicó cada empresa, con su versión vigente." />
 <div class="space-y-3 md:hidden">
     @forelse($documents as $document)
         @php($current = $document->versions->first())

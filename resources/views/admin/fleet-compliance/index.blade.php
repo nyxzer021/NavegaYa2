@@ -5,7 +5,7 @@
     $labels = ['draft' => 'Plano incompleto', 'pending_review' => 'Pendiente de revisión', 'ready' => 'Habilitada', 'changes_requested' => 'Observada', 'rejected' => 'Rechazada', 'maintenance' => 'Mantenimiento', 'inactive' => 'Inhabilitada', 'suspended' => 'Suspendida'];
 @endphp
 <div class="space-y-6">
- <section class="rounded-3xl bg-[#062c21] p-7 text-white"><span class="text-[10px] font-black uppercase tracking-widest text-emerald-300">Cumplimiento DICAPI / DGAC</span><h1 class="mt-2 text-2xl font-black">{{ __('admin_portal.menu.fleet', [], 'es') }}</h1><p class="mt-1 text-xs text-emerald-100/70">{{ __('admin_portal.fleet.enabled_capacity', [], 'es') }}: {{ $enabledSeatCapacity }} {{ __('admin_portal.fleet.seats', [], 'es') }}</p></section>
+ <x-admin.page-hero class="!mb-0" eyebrow="Cumplimiento DICAPI / DGAC" :title="__('admin_portal.menu.fleet', [], 'es')" :description="__('admin_portal.fleet.enabled_capacity', [], 'es').': '.$enabledSeatCapacity.' '.__('admin_portal.fleet.seats', [], 'es')" />
  @if(session('success'))<div class="rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800">{{ session('success') }}</div>@endif
  @if($errors->any())<div class="rounded-xl bg-rose-50 p-4 text-sm font-bold text-rose-700">{{ $errors->first() }}</div>@endif
  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

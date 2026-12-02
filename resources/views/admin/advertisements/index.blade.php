@@ -1,10 +1,9 @@
 @extends('layouts.admin')
 @section('content')
 <div class="space-y-4">
-<section class="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-emerald-950 to-slate-900 p-5 text-white md:flex-row md:items-center md:justify-between">
-    <div><p class="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">Supervisión publicitaria</p><h1 class="mt-1 text-xl font-black">Carrusel y campañas</h1><p class="mt-1 text-[11px] text-emerald-100/75">Las empresas crean sus portadas; NavegaYA aprueba, programa y supervisa su exposición.</p></div>
-    <div class="flex gap-2"><a href="{{ route('admin.advertising-subscriptions.index') }}" class="rounded-lg border border-white/20 px-4 py-2 text-[10px] font-black text-white">Planes</a><a href="{{ route('home') }}#publicidad" target="_blank" class="rounded-lg bg-amber-400 px-4 py-2 text-[10px] font-black text-slate-950">Ver portada pública ↗</a></div>
-</section>
+<x-admin.page-hero class="!mb-0" eyebrow="Supervisión publicitaria" title="Carrusel y campañas" description="Las empresas crean sus portadas; NavegaYA aprueba, programa y supervisa su exposición.">
+    <x-slot:actions><a href="{{ route('admin.advertising-subscriptions.index') }}" class="inline-flex h-10 items-center rounded-xl border border-white/25 px-4 text-xs font-black text-white hover:bg-white/10">Planes</a><a href="{{ route('home') }}#publicidad" target="_blank" class="inline-flex h-10 items-center rounded-xl bg-amber-400 px-4 text-xs font-black text-emerald-950 hover:bg-amber-300">Ver portada pública ↗</a></x-slot:actions>
+</x-admin.page-hero>
 @if(session('success'))<div class="rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-800">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">{{ $errors->first() }}</div>@endif
 

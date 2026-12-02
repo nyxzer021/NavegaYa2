@@ -11,8 +11,13 @@
 @endphp
 
 <div {{ $attributes->class(['w-full min-w-0']) }}>
+    @if($showHeader && $darkHeader)
+        <x-admin.page-hero class="!mb-4" :eyebrow="$eyebrow" :title="$title" :description="$description">
+            <x-slot:actions>{{ $actions ?? '' }}</x-slot:actions>
+        </x-admin.page-hero>
+    @endif
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        @if($showHeader)
+        @if($showHeader && ! $darkHeader)
         <header @class([
             'flex min-h-28 flex-col justify-between gap-5 border-b px-5 py-5 lg:flex-row lg:items-center lg:px-6',
             'border-emerald-900 bg-gradient-to-r from-[#062c21] to-[#176d60] text-white' => $darkHeader,

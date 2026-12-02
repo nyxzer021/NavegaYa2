@@ -677,3 +677,12 @@ html.ny-sidebar-hidden :is(#admin-sidebar,#company-sidebar,#advertiser-sidebar){
 html.ny-sidebar-hidden .ny-sidebar-show{display:inline-flex}
 html.ny-sidebar-hidden .ny-mk-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Cabecera única del panel del superadministrador (x-admin.page-hero). */
+.ny-admin-hero{display:flex;flex-direction:column;gap:16px;margin:0 0 20px;padding:22px 24px;border:1px solid #0b3a2e;border-radius:18px;background:linear-gradient(110deg,#062c21 0%,#0f4d3f 55%,#176d60 100%);color:#fff;box-shadow:0 10px 26px -18px rgba(6,44,33,.6)}
+@media(min-width:1024px){.ny-admin-hero{flex-direction:row;align-items:center;justify-content:space-between;padding:24px 28px}}
+.ny-admin-hero .ny-admin-hero-copy{min-width:0}
+.ny-admin-hero .ny-admin-hero-eyebrow{margin:0 0 4px!important;color:#6ee7b7!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.18em!important;text-transform:uppercase}
+.ny-admin-hero .ny-admin-hero-title{margin:0!important;color:#fff!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:24px!important;font-weight:800!important;line-height:1.2!important;letter-spacing:-.01em}
+.ny-admin-hero .ny-admin-hero-text{max-width:48rem;margin:6px 0 0!important;color:rgba(209,250,229,.82)!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:13.5px!important;font-weight:500!important;line-height:1.5}
+.ny-admin-hero .ny-admin-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0}

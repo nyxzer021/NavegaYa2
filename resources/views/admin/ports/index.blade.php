@@ -3,7 +3,8 @@
         <h2 class="text-xl font-semibold text-[#12372d]">Puertos de embarque</h2>
     </x-slot>
 
-    <div class="mx-auto max-w-6xl py-3">
+    <div class="mx-auto max-w-6xl">
+        <x-admin.page-hero class="!mb-5" eyebrow="Catálogo operativo" title="Puertos y aeródromos" description="Catálogo maestro de terminales que luego se seleccionan al crear los tramos." />
         @if (session('success'))
             <div class="mb-5 rounded-xl bg-emerald-50 px-5 py-4 font-semibold text-emerald-800"> {{ session('success') }}</div>
         @endif
@@ -20,13 +21,6 @@
             <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-950">Hay terminales con el mismo nombre. En las listas se distinguen así: {{ $repeatedPortLabels->join('; ') }}.</div>
         @endif
 
-        <div class="mb-4 rounded-2xl bg-gradient-to-r from-[#10352f] to-[#1d6457] px-6 py-5 text-white">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-200">Catálogo operativo</p>
-                <h1 class="mt-1 text-2xl font-bold">Puertos y aeródromos</h1>
-                <p class="mt-1 text-sm text-emerald-50">Catálogo maestro de terminales que luego se seleccionan al crear los tramos.</p>
-            </div>
-        </div>
 
         <details id="nuevo-puerto" class="mb-4 overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm" @if(request('nuevo') || $errors->any()) open @endif>
             <summary class="flex cursor-pointer list-none items-center justify-between bg-emerald-50 px-5 py-3 text-sm font-black text-emerald-900">

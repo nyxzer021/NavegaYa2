@@ -1,11 +1,8 @@
 @extends('layouts.admin')
 @section('title', __('admin_portal.menu.agencies'))
 @section('content')
+<x-admin.page-hero eyebrow="Empresas" :title="__('admin_portal.menu.agencies')" :description="__('agencies.admin_lead')" />
 <div class="ny-agency">
- <header class="ny-agency-hero">
-  <h2>{{ __('admin_portal.menu.agencies') }}</h2>
-  <p>{{ __('agencies.admin_lead') }}</p>
- </header>
  @if(session('success'))<p class="ny-agency-note" role="status">{{ session('success') }}</p>@endif
  @if($agencies->isEmpty())
   <section class="ny-agency-empty">

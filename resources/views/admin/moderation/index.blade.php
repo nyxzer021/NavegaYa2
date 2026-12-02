@@ -2,11 +2,10 @@
 @section('title','Moderación de contenido · NavegaYA')
 @section('content')
 <div class="w-full min-w-0 space-y-4">
+    <x-admin.page-hero class="!mb-0" eyebrow="Control de contenido público" title="Moderación de contenido" description="Decide qué reportes, imágenes y opiniones pueden permanecer visibles para los viajeros.">
+        <x-slot:actions><span class="rounded-full bg-amber-400 px-3 py-1.5 text-xs font-black text-emerald-950">{{ $openCount + $pendingProfiles->count() + $pendingReviewCount }} pendientes</span></x-slot:actions>
+    </x-admin.page-hero>
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <header class="flex flex-col justify-between gap-3 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
-            <div><p class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-700">Control de contenido público</p><h1 class="mt-1 font-black text-slate-950">Moderación de contenido</h1><p class="mt-1 text-xs text-slate-500">Decide qué reportes, imágenes y opiniones pueden permanecer visibles para los viajeros.</p></div>
-            <span class="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-black text-rose-700">{{ $openCount + $pendingProfiles->count() + $pendingReviewCount }} pendientes</span>
-        </header>
         <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 lg:grid-cols-4">
             @foreach([['Reportes abiertos',$openCount,'Denuncias de usuarios'],['Prioridad alta',$highCount,'Atención inmediata'],['Imágenes pendientes',$pendingProfiles->count(),'Perfiles de empresas'],['Opiniones pendientes',$pendingReviewCount,'Viajeros verificados']] as [$label,$value,$copy])
                 <article class="border-b border-r border-slate-200 p-3 lg:border-b-0"><span class="text-[9px] font-black uppercase text-slate-400">{{ $label }}</span><strong class="mt-1 block text-xl text-slate-950">{{ $value }}</strong><small class="text-[10px] text-slate-400">{{ $copy }}</small></article>

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('content')
 <div class="space-y-6">
-    <h1 class="ny-page-title">Contenido por moderar</h1>
+    <x-admin.page-hero class="!mb-0" eyebrow="Contenido y moderación" title="Contenido por moderar" description="Fotos, comentarios y opiniones con estrellas que esperan tu revisión antes de publicarse." />
     @if(session('success'))<p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{{ session('success') }}</p>@endif
     <section class="rounded-2xl border bg-white p-4">
         <h2 class="font-black">Fotos pendientes</h2>

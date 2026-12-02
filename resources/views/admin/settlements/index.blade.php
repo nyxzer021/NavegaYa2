@@ -10,16 +10,9 @@
 
 @section('content')
 <div class="mx-auto max-w-[1600px] space-y-5 pb-8">
-    <section class="rounded-3xl bg-[#062c21] px-6 py-6 text-white shadow-lg">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <span class="text-[10px] font-black uppercase tracking-[.16em] text-emerald-300">Modelo marketplace</span>
-                <h2 class="mt-1 text-2xl font-black">Cargo de servicio pagado por el viajero</h2>
-                <p class="mt-1 max-w-3xl text-sm leading-relaxed text-emerald-100/70">{{ __('connections.holds_intro') }}</p>
-            </div>
-            <span class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-black text-emerald-200">{{ __('connections.holds_fare') }}</span>
-        </div>
-    </section>
+    <x-admin.page-hero class="!mb-0" eyebrow="Modelo marketplace" title="Ingresos por cargo de servicio" :description="__('connections.holds_intro')">
+        <x-slot:actions><span class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-black text-emerald-100">{{ __('connections.holds_fare') }}</span></x-slot:actions>
+    </x-admin.page-hero>
 
     <form method="GET" class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         <label class="text-xs font-bold text-slate-600">Desde<input type="date" name="from" value="{{ $from }}" class="mt-1 block h-10 rounded-lg border-slate-200 text-sm"></label>

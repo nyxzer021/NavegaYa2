@@ -22,11 +22,8 @@
         .ny-main .ny-pay button { min-height: 36px; }
     }
 </style>
+<x-admin.page-hero eyebrow="Empresas" :title="__('admin_portal.menu.payment_connections')" :description="__('connections.lead')" />
 <div class="ny-pay">
-    <div>
-        <h1>{{ __('admin_portal.menu.payment_connections') }}</h1>
-        <p>{{ __('connections.lead') }}</p>
-    </div>
     @if (session('probe_ok'))
         <p class="ny-pay-note ny-pay-ok">{{ session('probe_ok') }}</p>
     @endif

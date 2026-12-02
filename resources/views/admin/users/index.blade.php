@@ -1,10 +1,6 @@
 <x-app-layout>
 <div class="mx-auto max-w-7xl space-y-4">
-    <section class="rounded-3xl bg-gradient-to-r from-emerald-950 to-slate-900 p-6 text-white">
-        <p class="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Seguridad de acceso</p>
-        <h1 class="mt-1 font-black">Administradores y permisos</h1>
-        <p class="mt-1 text-xs text-emerald-100/70">Aquí aparecen únicamente las cuentas que administran la plataforma. Viajeros y anunciantes se gestionan en sus propios módulos.</p>
-    </section>
+    <x-admin.page-hero class="!mb-0" eyebrow="Seguridad de acceso" title="Usuarios y permisos" description="Aquí aparecen únicamente las cuentas que administran la plataforma. Viajeros y anunciantes se gestionan en sus propios módulos." />
 
     @if(session('success'))<div class="rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-800"> {{ session('success') }}</div>@endif
     @if($errors->any())<div class="rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-800">{{ $errors->first() }}</div>@endif

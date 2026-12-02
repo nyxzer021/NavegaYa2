@@ -6,11 +6,7 @@
 
 @section('content')
     <div class="space-y-6">
-        <section class="rounded-3xl bg-gradient-to-r from-[#062c21] to-emerald-800 p-7 text-white shadow-lg">
-            <span class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">Catálogo comercial de Loreto</span>
-            <h2 class="mt-2 text-2xl font-black">Experiencias para pasajeros del marketplace</h2>
-            <p class="mt-2 max-w-2xl text-sm text-emerald-100/80">Administra tours, atractivos y aliados turísticos que complementan la compra de pasajes.</p>
-        </section>
+        <x-admin.page-hero class="!mb-0" eyebrow="Catálogo comercial de Loreto" title="Experiencias para pasajeros del marketplace" description="Administra tours, atractivos y aliados turísticos que complementan la compra de pasajes." />
 
         <section class="grid gap-4 md:grid-cols-3">
             <a href="{{ route('admin.destination-listings.index', 'attraction') }}" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md">

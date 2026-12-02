@@ -1,7 +1,7 @@
 <x-app-layout>
 <x-slot name="header"><h2 class="ny-page-title">Menú y páginas públicas</h2></x-slot>
 <div class="mx-auto max-w-7xl space-y-5">
-<section class="rounded-3xl bg-gradient-to-r from-emerald-950 to-emerald-800 p-7 text-white"><p class="text-[10px] font-black uppercase tracking-[.2em] text-emerald-300">Gobierno de contenido</p><h1 class="mt-2 text-3xl font-black">Navegación pública</h1><p class="mt-2 text-sm text-emerald-100/70">Organiza el menú y publica páginas sin mezclar ambas tareas.</p></section>
+<x-admin.page-hero class="!mb-0" eyebrow="Gobierno de contenido" title="Menú y páginas del sitio" description="Organiza el menú y publica páginas sin mezclar ambas tareas." />
 @if(session('success'))<div class="rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800"> {{session('success')}}</div>@endif @if($errors->any())<div class="rounded-xl bg-rose-50 p-4 text-sm font-bold text-rose-800">{{$errors->first()}}</div>@endif
 <nav class="flex gap-2 overflow-x-auto rounded-2xl border bg-white p-2">@foreach([['overview','Resumen'],['menu','Pestañas del menú'],['pages','Páginas públicas']] as [$key,$label])<a href="{{route('admin.navigation.index',['tab'=>$key])}}" class="whitespace-nowrap rounded-xl px-5 py-3 text-xs font-black {{$activeTab===$key?'bg-emerald-800 text-white':'text-slate-500 hover:bg-slate-50'}}">{{$label}}</a>@endforeach</nav>
 @if($activeTab==='overview')

@@ -1,10 +1,9 @@
 <x-app-layout>
 <x-slot name="header"><h2 class="ny-page-title">{{ __('admin_portal.menu.routes', [], 'es') }}</h2></x-slot>
 <div class="mx-auto max-w-7xl space-y-5">
- <section class="flex flex-col justify-between gap-5 rounded-3xl bg-[#062c21] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:p-8">
-  <div><span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Catálogo regional · fuente oficial</span><h1 class="mt-2 text-2xl font-black sm:text-3xl">{{ __('admin_portal.menu.routes', [], 'es') }}</h1><p class="mt-1 max-w-2xl text-xs leading-relaxed text-emerald-100/75">Define ciudades, terminales y corredores autorizados. Los operadores solo pueden programar salidas sobre estos tramos.</p></div>
-  <a href="{{ route('admin.master-routes.create') }}" class="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 px-5 text-xs font-black text-slate-950 hover:bg-amber-600">＋ Nuevo tramo maestro</a>
- </section>
+ <x-admin.page-hero class="!mb-0" eyebrow="Catálogo regional · fuente oficial" :title="__('admin_portal.menu.routes', [], 'es')" description="Define ciudades, terminales y corredores autorizados. Los operadores solo pueden programar salidas sobre estos tramos.">
+  <x-slot:actions><a href="{{ route('admin.master-routes.create') }}" class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 px-4 text-xs font-black text-emerald-950 hover:bg-amber-300">＋ Nuevo tramo maestro</a></x-slot:actions>
+ </x-admin.page-hero>
  @foreach(['success'=>'emerald','error'=>'rose'] as $key=>$tone)@if(session($key))<div class="rounded-xl border border-{{ $tone }}-200 bg-{{ $tone }}-50 px-4 py-3 text-xs font-semibold text-{{ $tone }}-800">{{ session($key) }}</div>@endif @endforeach
  <section class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
   <div class="border-b border-slate-100 px-5 py-4"><h2 class="text-sm font-black text-slate-900">Conexiones oficiales de Loreto</h2><p class="text-[11px] text-slate-500">Los estados hidrológicos impiden nuevas programaciones sin borrar el historial.</p></div>

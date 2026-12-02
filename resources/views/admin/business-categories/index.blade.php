@@ -4,19 +4,14 @@
 @endsection
 @section('content')
 <div class="mx-auto max-w-7xl space-y-4">
-    <section class="overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950 via-emerald-900 to-slate-900 px-5 py-4 text-white shadow-md sm:px-6">
-        <p class="text-[10px] font-black uppercase tracking-[.18em] text-amber-300">Datos maestros del marketplace</p>
-        <div class="mt-1 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-                <h2 class="text-xl font-black sm:text-2xl">Categorías y subcategorías comerciales</h2>
-                <p class="mt-1 max-w-3xl text-xs leading-5 text-emerald-50/80">Administra las opciones que podrán seleccionar los hoteles, restaurantes, tours y servicios al crear su ficha comercial.</p>
-            </div>
+    <x-admin.page-hero class="!mb-0" eyebrow="Datos maestros del marketplace" title="Categorías y subcategorías comerciales" description="Administra las opciones que podrán seleccionar los hoteles, restaurantes, tours y servicios al crear su ficha comercial.">
+        <x-slot:actions>
             <div class="flex gap-3 text-center">
                 <div class="min-w-20 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15"><strong class="block text-lg">{{$categoriesCount}}</strong><span class="text-[10px] text-emerald-100/75">Categorías</span></div>
                 <div class="min-w-20 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15"><strong class="block text-lg">{{$activeCategoriesCount}}</strong><span class="text-[10px] text-emerald-100/75">Activas</span></div>
             </div>
-        </div>
-    </section>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     @if(session('success'))<div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-bold text-emerald-800"> {{session('success')}}</div>@endif
     @if($errors->any())<div class="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-800">{{$errors->first()}}</div>@endif

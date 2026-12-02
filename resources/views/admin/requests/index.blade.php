@@ -3,9 +3,9 @@
 @section('header')<div><p class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-700">Centro de control</p><h1 class="ny-page-title">Bandeja de solicitudes</h1></div>@endsection
 @section('content')
 <div class="mx-auto max-w-7xl space-y-5">
-    <section class="overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-7 text-slate-950 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-5"><div><span class="text-[10px] font-black uppercase tracking-[.2em] text-emerald-700">Atención administrativa</span><h2 class="mt-2 text-3xl font-black">{{ \App\Support\SpanishCount::phrase($summary['total'], 'solicitud por atender', 'solicitudes por atender') }}</h2><p class="mt-2 max-w-2xl text-sm text-slate-600">Solo aparecen casos que necesitan una decisión humana: afiliaciones, excepciones de pago, flota, moderación de contenido y reportes de usuarios. Los pagos confirmados se activan automáticamente.</p></div><span class="grid h-20 w-20 place-items-center rounded-3xl bg-emerald-100 text-emerald-700"><x-ui.icon name="bell" class="h-9 w-9" /></span></div>
-    </section>
+    <x-admin.page-hero class="!mb-0" eyebrow="Bandeja de solicitudes" :title="\App\Support\SpanishCount::phrase($summary['total'], 'solicitud por atender', 'solicitudes por atender')" description="Solo aparecen casos que necesitan una decisión humana: afiliaciones, excepciones de pago, flota, moderación de contenido y reportes de usuarios. Los pagos confirmados se activan automáticamente.">
+        <x-slot:actions><span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-amber-300 ring-1 ring-white/20"><x-ui.icon name="bell" class="h-7 w-7" /></span></x-slot:actions>
+    </x-admin.page-hero>
 
     <nav class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         @foreach([

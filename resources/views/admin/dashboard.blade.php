@@ -110,14 +110,14 @@
     @if($backupAlert)
         <p role="status" style="margin:0;border:1px solid var(--ny-tone-coral);border-radius:12px;background:var(--ny-surface);padding:12px 16px;color:var(--ny-tone-coral-deep);font-size:14px;line-height:1.4;">{{ $backupAlert }}</p>
     @endif
-    <section class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:flex-row xl:items-center xl:justify-between">
-        <div>
+    <section class="ny-admin-hero !mb-0">
+        <div class="ny-admin-hero-copy">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Marketplace operativo</span>
-                <span class="text-[10px] font-semibold text-slate-400">Actualizado {{ now()->format('d/m/Y · H:i') }}</span>
+                <span class="text-[10px] font-semibold text-emerald-100/80">Actualizado {{ now()->format('d/m/Y · H:i') }}</span>
             </div>
-            <h2 class="mt-2 text-xl font-black tracking-tight text-slate-950">Panorama corporativo</h2>
-            <p class="mt-0.5 text-xs text-slate-500">Ventas, demanda, empresas afiliadas y continuidad operacional.</p>
+            <h1 class="ny-admin-hero-title mt-2">Panorama corporativo</h1>
+            <p class="ny-admin-hero-text">Ventas, demanda, empresas afiliadas y continuidad operacional.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <nav class="flex rounded-xl bg-slate-100 p-1 text-[10px] font-black">

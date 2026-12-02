@@ -4,11 +4,7 @@
     $eventTones = ['created' => 'bg-emerald-50 text-emerald-700', 'updated' => 'bg-sky-50 text-sky-700', 'deleted' => 'bg-rose-50 text-rose-700'];
 @endphp
 <div class="mx-auto max-w-7xl space-y-5">
-    <section class="rounded-3xl bg-gradient-to-r from-emerald-950 to-emerald-800 p-7 text-white shadow-sm">
-        <p class="text-[10px] font-black uppercase tracking-[.18em] text-amber-300">Trazabilidad administrativa</p>
-        <h1 class="mt-2 text-2xl font-black">Historial completo de operaciones</h1>
-        <p class="mt-2 max-w-3xl text-xs leading-6 text-emerald-100">Registra altas, modificaciones y eliminaciones, junto con el responsable, la fecha, la ruta del sistema y los valores anteriores y nuevos. Las credenciales y tokens nunca se almacenan en este historial.</p>
-    </section>
+    <x-admin.page-hero class="!mb-0" eyebrow="Trazabilidad administrativa" title="Auditoría" description="Registra altas, modificaciones y eliminaciones, junto con el responsable, la fecha, la ruta del sistema y los valores anteriores y nuevos. Las credenciales y tokens nunca se almacenan en este historial." />
     <form method="GET" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_220px_220px_220px_auto]">
         <input name="search" value="{{$search}}" placeholder="Buscar responsable por nombre o correo" class="rounded-xl border-slate-200 bg-slate-50 text-xs">
         <select name="event" class="rounded-xl border-slate-200 bg-slate-50 text-xs"><option value="">Todas las acciones</option>@foreach(\App\Support\PanelLabel::events() as $value=>$label)<option value="{{$value}}" @selected($event===$value)>{{$label}}</option>@endforeach</select>

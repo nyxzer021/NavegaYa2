@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="ny-refund-page space-y-5">
 <style>
     .ny-main .ny-refund-page th { font-size: 12px; }
     .ny-main .ny-refund-page table, .ny-main .ny-refund-page td, .ny-main .ny-refund-page p { font-size: 14px; }
     .ny-main .ny-refund-page button { min-height: 44px; }
     @media (min-width: 800px) { .ny-main .ny-refund-page button { min-height: 36px; } }
 </style>
-    <section class="rounded-2xl bg-gradient-to-r from-slate-950 to-emerald-950 p-6 text-white"><p class="text-xs font-bold uppercase tracking-[.18em] text-amber-300">Finanzas y soporte</p><h1 class="mt-1 text-2xl font-black">Reembolsos e incidencias de pago</h1><p class="mt-1 text-xs text-emerald-100/70">Seguimiento comercial de devoluciones, pagos fallidos y solicitudes del cliente.</p></section>
+<div class="ny-refund-page space-y-5">
+    <x-admin.page-hero class="!mb-0" eyebrow="Finanzas y soporte" title="Reembolsos e incidencias de pago" description="Seguimiento comercial de devoluciones, pagos fallidos y solicitudes del cliente." />
     <section class="grid gap-3 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Pendientes</p><p class="mt-2 text-2xl font-black text-amber-700">{{ $pendingCount }}</p></div>
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Devuelto</p><p class="mt-2 text-2xl font-black text-emerald-700">S/ {{ number_format($refundedTotal, 2) }}</p></div>

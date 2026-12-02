@@ -29,7 +29,7 @@ class AuditCoverageTest extends TestCase
         $this->assertArrayNotHasKey('password', $logs[0]->changes['new']);
         $this->actingAs($admin)->get(route('admin.audit.index'))
             ->assertOk()
-            ->assertSee('Historial completo de operaciones')
+            ->assertSee('Trazabilidad administrativa')
             ->assertSee('Campaña auditable')
             ->assertSee('Anuncio')
             ->assertDontSee('>Advertisement');
