@@ -20,7 +20,7 @@ class AdminSettlementController extends Controller
 {
     public function __construct(private readonly MarketplaceSales $sales) {}
 
-    public function index(Request $request, CompanyCollections $collections): View
+    public function index(Request $request): View
     {
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
@@ -46,7 +46,7 @@ class AdminSettlementController extends Controller
             ->orderBy('commercial_name')
             ->get();
 
-        $summaries = $organizations->map(function (Organization $organization) use ($current, $collections): object {
+        $summaries = $organizations->map(function (Organization $organization) use ($current): object {
             $organizationPayments = $current->filter(
                 fn (Payment $payment): bool => $this->organizationId($payment) === $organization->id
             );
@@ -55,20 +55,39 @@ class AdminSettlementController extends Controller
                 'organization' => $organization,
                 'sales' => (float) $organizationPayments->sum('amount'),
                 'fees' => (float) $organizationPayments->sum(fn (Payment $payment): float => $this->sales->commissionOf($payment)),
-                'pending' => $collections->pendingCents($organization) / 100,
             ];
         });
 
         return view('admin.settlements.index', [
             'summaries' => $summaries,
             'organizations' => $organizations,
-            'payouts' => OperatorPayout::query()->with(['organization', 'items.payment.reservation'])->latest('paid_on')->latest('id')->limit(30)->get(),
             'from' => $filters['from'] ?? null,
             'to' => $filters['to'] ?? null,
             'webSales' => (float) $current->sum('amount'),
             'serviceFees' => (float) $current->sum(fn (Payment $payment): float => $this->sales->commissionOf($payment)),
             'legacyTotal' => (float) $legacyOpen->sum(fn (Payment $payment): float => $this->sales->commissionOf($payment)),
             'legacyPayments' => $legacy->sortByDesc('paid_at')->values(),
+        ]);
+    }
+
+    /**
+     * Pagos a empresas: cuánto le debe hoy NavegaYA a cada empresa por sus pasajes web y las transferencias registradas.
+     */
+    public function payouts(CompanyCollections $collections): View
+    {
+        $organizations = Organization::query()
+            ->where('type', 'transport_company')
+            ->whereIn('status', ['active', 'pending'])
+            ->orderBy('commercial_name')
+            ->get();
+
+        return view('admin.settlements.payouts', [
+            'organizations' => $organizations,
+            'balances' => $organizations->map(fn (Organization $organization): object => (object) [
+                'organization' => $organization,
+                'pending' => $collections->pendingCents($organization) / 100,
+            ]),
+            'payouts' => OperatorPayout::query()->with(['organization', 'items.payment.reservation'])->latest('paid_on')->latest('id')->limit(30)->get(),
         ]);
     }
 

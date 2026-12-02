@@ -441,6 +441,7 @@ Route::middleware(['auth', 'role:super_admin|admin', 'permission'])->prefix('adm
     Route::patch('/flota-permisos/embarcaciones/{vessel}/suspender', [AdminFleetComplianceController::class, 'suspendVessel'])->name('fleet-compliance.vessels.suspend');
     Route::patch('/flota-permisos/aeronaves/{aircraft}/suspender', [AdminFleetComplianceController::class, 'suspendAircraft'])->name('fleet-compliance.aircraft.suspend');
     Route::get('/comisiones-facturacion', [AdminSettlementController::class, 'index'])->name('commissions.index');
+    Route::get('/pagos-a-empresas', [AdminSettlementController::class, 'payouts'])->name('commissions.payouts.index');
     Route::post('/comisiones-facturacion/{organization}/cobros', [AdminSettlementController::class, 'recordCollection'])->name('commissions.store');
     Route::post('/comisiones-facturacion/{organization}/anulaciones', [AdminSettlementController::class, 'voidLegacy'])->name('commissions.void');
     Route::post('/comisiones-facturacion/{organization}/pagos', [AdminSettlementController::class, 'storePayout'])->name('commissions.payouts.store');

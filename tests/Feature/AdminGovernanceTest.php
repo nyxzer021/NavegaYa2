@@ -43,13 +43,13 @@ class AdminGovernanceTest extends TestCase
         $this->get(route('admin.itineraries.index'))->assertOk()->assertSee('Supervisión de salidas');
         $this->get(route('admin.fleet.index'))->assertRedirect(route('admin.companies.index'));
         $this->get(route('admin.settlements.index'))->assertRedirect(route('admin.commissions.index'));
-        $this->get(route('admin.commissions.index'))->assertOk()->assertSee('Ingresos por cargo de servicio');
+        $this->get(route('admin.commissions.index'))->assertOk()->assertSee('Ganancia de NavegaYA');
         $this->get(route('admin.sales.index'))->assertOk();
         $this->get(route('admin.ports.index'))->assertOk();
         $this->get(route('admin.master-routes.index'))->assertOk();
         $this->get(route('admin.tourism-partners.index'))->assertOk()->assertSee('Negocios, fichas y moderación');
         $this->get(route('admin.advertisements.index'))->assertOk()->assertSee('Carrusel y campañas');
-        $this->get(route('admin.refunds.index'))->assertOk()->assertSee('Reembolsos e incidencias de pago');
+        $this->get(route('admin.refunds.index'))->assertOk()->assertSee('Devoluciones a viajeros');
         $this->get('/admin/carga-general')->assertRedirect(route('admin.cargo.index'));
     }
 

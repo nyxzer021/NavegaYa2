@@ -87,7 +87,7 @@ class CompanyCollectionsTest extends TestCase
             ->assertSee('OP-100')
             ->assertSee('BOL-B')
             ->assertDontSee('Registrar pago');
-        $this->actingAs($super)->get(route('admin.commissions.index'))
+        $this->actingAs($super)->get(route('admin.commissions.payouts.index'))
             ->assertOk()
             ->assertSee('data-pending-for="'.$organization->id.'">S/ 60.00<', false);
 
@@ -103,7 +103,7 @@ class CompanyCollectionsTest extends TestCase
             ->assertSee('data-count="pending">S/ 160.00<', false)
             ->assertSee('data-count="paid">S/ 0.00<', false)
             ->assertSee('Anulado');
-        $this->actingAs($super)->get(route('admin.commissions.index'))
+        $this->actingAs($super)->get(route('admin.commissions.payouts.index'))
             ->assertSee('data-pending-for="'.$organization->id.'">S/ 160.00<', false);
     }
 

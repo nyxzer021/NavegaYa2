@@ -27,7 +27,7 @@ class MarketplaceCommissionArchitectureTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.commissions.index'))
             ->assertOk()
-            ->assertSee('Ingresos por cargo de servicio')
+            ->assertSee('Ganancia de NavegaYA')
             ->assertSee('NavegaYA guarda el pasaje web hasta pagarlo a la empresa.')
             ->assertDontSee('Sin fondos de operadores en custodia')
             ->assertDontSee('Registrar transferencia');

@@ -29,7 +29,7 @@
         .ny-main .ny-recon button, .ny-main .ny-recon-link { min-height: 36px; }
     }
 </style>
-<x-admin.page-hero eyebrow="Canales y ventas" :title="__('admin_portal.menu.reconciliation')" :description="__('reconciliation.lead')" />
+<x-admin.page-hero eyebrow="Dinero" :title="__('admin_portal.menu.reconciliation')" :description="__('reconciliation.lead')" />
 <div class="ny-recon">
     @if (session('status'))
         <p class="ny-recon-note ny-recon-ok">{{ session('status') }}</p>

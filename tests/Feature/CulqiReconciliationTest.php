@@ -36,7 +36,7 @@ class CulqiReconciliationTest extends TestCase
 
         $this->get(route('admin.reconciliation.index', ['mes' => '2026-11']))
             ->assertOk()
-            ->assertSee('Cobros y conciliación')
+            ->assertSee('Cuadre con Culqi')
             ->assertSee('Sin diferencias')
             ->assertSee('86.40')
             ->assertSee('6.40')

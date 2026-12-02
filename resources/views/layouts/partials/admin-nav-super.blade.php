@@ -14,11 +14,10 @@
         ]],
         ['label' => 'channels', 'items' => [
             $item('sales', route('admin.sales.index'), request()->routeIs('admin.sales.*', 'admin.reports.*'), '#D85A30', 'sales'),
-            $item('cargo', route('admin.cargo.index'), request()->routeIs('admin.cargo.*'), '#D85A30', 'parcels'),
             $item('reconciliation', route('admin.reconciliation.index'), request()->routeIs('admin.reconciliation.*'), '#D85A30', 'collections'),
             $item('refunds', route('admin.refunds.index'), request()->routeIs('admin.refunds.*'), '#D85A30', 'refunds'),
-            $item('claims', route('admin.claims.index'), request()->routeIs('admin.claims.*'), '#D85A30', 'claims'),
-            $item('service_income', route('admin.commissions.index'), request()->routeIs('admin.commissions.*', 'admin.settlements.*'), '#D85A30', 'service_fee'),
+            $item('payouts', route('admin.commissions.payouts.index'), request()->routeIs('admin.commissions.payouts.*'), '#D85A30', 'wallet'),
+            $item('service_income', route('admin.commissions.index'), request()->routeIs('admin.commissions.index', 'admin.commissions.store', 'admin.commissions.void', 'admin.settlements.*'), '#D85A30', 'service_fee'),
         ]],
         ['label' => 'operation', 'items' => [
             $item('fleet', route('admin.fleet-compliance.index'), request()->routeIs('admin.fleet-compliance.*'), '#0F6E56', 'fleet', $pendingFleetRequests > 0 ? $pendingFleetRequests : null),
@@ -35,6 +34,7 @@
         ]],
         ['label' => 'content', 'items' => [
             $item('moderation', route('admin.moderation.index'), request()->routeIs('admin.moderation.*'), '#993556', 'roles'),
+            $item('claims', route('admin.claims.index'), request()->routeIs('admin.claims.*'), '#993556', 'claims'),
             $item('base_policies', route('admin.base-policies.index'), request()->routeIs('admin.base-policies.*'), '#993556', 'policies'),
             $item('company_policies', route('admin.company-policies.index'), request()->routeIs('admin.company-policies.*'), '#993556', 'policies'),
             $item('content_moderation', route('admin.content-moderation.index'), request()->routeIs('admin.content-moderation.*'), '#993556', 'roles'),

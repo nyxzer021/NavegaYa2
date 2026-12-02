@@ -8,7 +8,7 @@
     @media (min-width: 800px) { .ny-main .ny-refund-page button { min-height: 36px; } }
 </style>
 <div class="ny-refund-page space-y-5">
-    <x-admin.page-hero class="!mb-0" eyebrow="Finanzas y soporte" title="Reembolsos e incidencias de pago" description="Seguimiento comercial de devoluciones, pagos fallidos y solicitudes del cliente." />
+    <x-admin.page-hero class="!mb-0" eyebrow="Dinero" title="Devoluciones a viajeros" description="Cuando una empresa aprueba una devolución, el dinero sale de la cuenta de NavegaYA: aquí se devuelve a la tarjeta del viajero o por otro medio. También aparecen los pagos fallidos." />
     <section class="grid gap-3 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Pendientes</p><p class="mt-2 text-2xl font-black text-amber-700">{{ $pendingCount }}</p></div>
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Devuelto</p><p class="mt-2 text-2xl font-black text-emerald-700">S/ {{ number_format($refundedTotal, 2) }}</p></div>

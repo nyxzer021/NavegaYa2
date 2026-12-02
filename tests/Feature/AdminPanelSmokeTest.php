@@ -59,4 +59,20 @@ class AdminPanelSmokeTest extends TestCase
             ->assertDontSee('href="'.route('admin.reports.index').'"', false)
             ->assertSee('href="'.route('admin.sales.index').'"', false);
     }
+
+    public function test_the_money_group_leaves_parcels_to_the_companies_and_splits_payouts_from_earnings(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::firstOrCreate(['code' => 'super_admin'], ['name' => 'Super administrador']));
+
+        $this->actingAs($admin)->get(route('admin.commissions.payouts.index'))
+            ->assertOk()
+            ->assertSee('<title>Pagos a empresas · NavegaYA</title>', false)
+            ->assertSeeInOrder(['Dinero', 'Ventas de pasajes', 'Cuadre con Culqi', 'Devoluciones a viajeros', 'Pagos a empresas', 'Ganancia de NavegaYA'])
+            ->assertDontSee('href="'.route('admin.cargo.index').'"', false);
+        $this->actingAs($admin)->get(route('admin.commissions.index'))
+            ->assertOk()
+            ->assertSee('Ganancia de NavegaYA')
+            ->assertDontSee('Registrar pago');
+    }
 }

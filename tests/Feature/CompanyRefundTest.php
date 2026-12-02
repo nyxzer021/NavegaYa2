@@ -212,7 +212,7 @@ class CompanyRefundTest extends TestCase
         $this->actingAs($finance)->get(route('company.refunds.index'))->assertOk()->assertSee('Reembolsos')->assertSee('BOL-MIA');
         $this->actingAs($super)->get(route('admin.refunds.index'))
             ->assertOk()
-            ->assertSee('Reembolsos e incidencias de pago')
+            ->assertSee('Devoluciones a viajeros')
             ->assertSee('Pendientes')
             ->assertSee('BOL-MIA')
             ->assertSee(RefundRule::REGRET_RULE);
