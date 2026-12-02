@@ -49,7 +49,7 @@ return [
     'void' => 'Anular',
     'void_reason' => 'Motivo de la anulación',
     'admin_title' => 'Pagos del pasaje a la empresa',
-    'admin_text' => 'Cada pago reparte el saldo pendiente entre los boletos web más antiguos. Un pago anulado vuelve a sumar. El cargo de servicio no se transfiere.',
+    'admin_text' => 'Aquí registras lo que le transfieres a la empresa por sus pasajes vendidos en la web. El cargo de servicio es de NavegaYA y no se le paga. Cada pago se descuenta primero de las ventas más antiguas; si anulas un pago, esa deuda vuelve a aparecer.',
     'csv_when' => 'Fecha',
     'csv_ticket' => 'Boleto',
     'csv_passenger' => 'Pasajero',

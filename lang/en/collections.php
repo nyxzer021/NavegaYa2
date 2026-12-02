@@ -49,7 +49,7 @@ return [
     'void' => 'Void',
     'void_reason' => 'Reason for voiding',
     'admin_title' => 'Fare payments to the company',
-    'admin_text' => 'Each payment applies the open balance to the oldest web tickets. A voided payment counts again. The service fee is not transferred.',
+    'admin_text' => 'Record here what you transfer to the company for its fares sold online. The service fee belongs to NavegaYA and is not paid to the company. Each payment is applied to the oldest sales first; if you void a payment, that amount is owed again.',
     'csv_when' => 'Date',
     'csv_ticket' => 'Ticket',
     'csv_passenger' => 'Passenger',
