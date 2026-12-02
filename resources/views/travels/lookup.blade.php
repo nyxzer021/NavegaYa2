@@ -1,5 +1,5 @@
 <x-public-layout current="travels" :title="($accountMode??false) ? (app()->getLocale()==='en'?'My trips · NavegaYA':'Mis viajes · NavegaYA') : (app()->getLocale()==='en'?'Find your digital ticket · NavegaYA':'Consulta tu boleto digital · NavegaYA')">
-<div class="min-h-screen bg-slate-50"><div class="mx-auto min-w-0 max-w-7xl overflow-x-clip px-4 pb-20 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-slate-50"><div class="mx-auto min-w-0 max-w-7xl {{ ($accountMode ?? false) ? 'overflow-x-clip' : '' }} px-4 pb-20 sm:px-6 lg:px-8">
 @if($accountMode??false)
 @include('travels._account')
 @else

@@ -21,3 +21,11 @@ document.addEventListener('click', (event) => {
     document.documentElement.classList.toggle('ny-sidebar-hidden', hidden);
     document.querySelector(hidden ? '[data-sidebar-show]' : '[data-sidebar-hide]')?.focus();
 });
+
+/** Ancho de la barra de desplazamiento, para que las cabeceras de borde a borde no generen scroll horizontal. */
+const setScrollbarWidth = () => {
+    document.documentElement.style.setProperty('--ny-scrollbar', `${window.innerWidth - document.documentElement.clientWidth}px`);
+};
+setScrollbarWidth();
+window.addEventListener('resize', setScrollbarWidth);
+document.addEventListener('DOMContentLoaded', setScrollbarWidth);

@@ -1,5 +1,5 @@
 <x-public-layout current="companies" :title="__('companies.title').' · NavegaYA'">
-    <section class="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6">
+    <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <x-amazon-hero-bg theme="companies" class="text-center" overlay="from-[var(--ny-primary-deep)]/90 to-[var(--ny-primary)]/60"><div class="px-4 py-10 text-[var(--ny-text-on-dark)]">
             <h1 class="font-[family-name:var(--ny-title-font)] text-3xl font-bold">{{ __('companies.title') }}</h1>
             <p class="mt-2 text-sm text-[var(--ny-text-on-dark-muted)]">{{ __('companies.intro') }}</p>

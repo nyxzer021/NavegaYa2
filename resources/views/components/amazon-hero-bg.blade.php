@@ -3,6 +3,7 @@
     'image' => null,
     'class' => 'min-h-[220px]',
     'overlay' => 'from-slate-950/90 via-slate-900/70 to-slate-950/50',
+    'bleed' => true,
 ])
 
 @php
@@ -115,9 +116,16 @@
             max-height: 340px !important;
         }
     }
+
+    /* De borde a borde, igual que la cabecera de Guía Loreto. */
+    .ny-public-hero.is-bleed {
+        width: calc(100vw - var(--ny-scrollbar, 0px)) !important;
+        max-width: none !important;
+        border-radius: 0 0 var(--ny-radius-lg, 20px) var(--ny-radius-lg, 20px) !important;
+    }
 </style>
 
-<section {{ $attributes->except('class')->merge(['class' => 'ny-public-hero relative mx-auto mb-6 w-full max-w-7xl overflow-hidden rounded-b-[2rem] bg-slate-950 text-white shadow-xl sm:rounded-b-[2.5rem] '.$class]) }} data-amazon-theme="{{ $theme }}">
+<section {{ $attributes->except('class')->merge(['class' => ($bleed ? 'is-bleed ' : '').'ny-public-hero relative mx-auto mb-6 w-full max-w-7xl overflow-hidden rounded-b-[2rem] bg-slate-950 text-white shadow-xl sm:rounded-b-[2.5rem] '.$class]) }} data-amazon-theme="{{ $theme }}">
     <img
         src="{{ $source }}"
         alt="{{ $selected['title'] }}"
