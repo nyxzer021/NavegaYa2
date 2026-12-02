@@ -20,7 +20,7 @@ class AdminSettlementController extends Controller
 {
     public function __construct(private readonly MarketplaceSales $sales) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, CompanyCollections $collections): View
     {
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
@@ -46,7 +46,7 @@ class AdminSettlementController extends Controller
             ->orderBy('commercial_name')
             ->get();
 
-        $summaries = $organizations->map(function (Organization $organization) use ($current): object {
+        $summaries = $organizations->map(function (Organization $organization) use ($current, $collections): object {
             $organizationPayments = $current->filter(
                 fn (Payment $payment): bool => $this->organizationId($payment) === $organization->id
             );
@@ -55,6 +55,7 @@ class AdminSettlementController extends Controller
                 'organization' => $organization,
                 'sales' => (float) $organizationPayments->sum('amount'),
                 'fees' => (float) $organizationPayments->sum(fn (Payment $payment): float => $this->sales->commissionOf($payment)),
+                'pending' => $collections->pendingCents($organization) / 100,
             ];
         });
 

@@ -87,6 +87,9 @@ class CompanyCollectionsTest extends TestCase
             ->assertSee('OP-100')
             ->assertSee('BOL-B')
             ->assertDontSee('Registrar pago');
+        $this->actingAs($super)->get(route('admin.commissions.index'))
+            ->assertOk()
+            ->assertSee('data-pending-for="'.$organization->id.'">S/ 60.00<', false);
 
         $csv = $this->actingAs($admin)->get(route('company.collections.export'))->streamedContent();
         $this->assertStringContainsString("'=HYPERLINK", $csv);
@@ -100,6 +103,8 @@ class CompanyCollectionsTest extends TestCase
             ->assertSee('data-count="pending">S/ 160.00<', false)
             ->assertSee('data-count="paid">S/ 0.00<', false)
             ->assertSee('Anulado');
+        $this->actingAs($super)->get(route('admin.commissions.index'))
+            ->assertSee('data-pending-for="'.$organization->id.'">S/ 160.00<', false);
     }
 
     public function test_a_refund_after_settlement_is_a_credit_in_the_next_period(): void

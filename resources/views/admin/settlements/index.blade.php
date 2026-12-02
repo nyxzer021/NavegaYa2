@@ -44,7 +44,7 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <header class="border-b border-slate-100 px-5 py-4">
             <h2 class="font-black text-slate-900">Cargos de servicio por empresa</h2>
-            <p class="text-[10px] text-slate-400">El porcentaje vigente se aplica solo a las ventas nuevas. Estas ventas no generan una deuda de la empresa.</p>
+            <p class="text-[10px] text-slate-400">El porcentaje vigente se aplica solo a las ventas nuevas. Estas ventas no generan una deuda de la empresa. «Falta pagar» es lo que NavegaYA le debe hoy a cada empresa por sus pasajes web, sin importar las fechas elegidas.</p>
         </header>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[720px] text-left text-xs">
@@ -54,6 +54,7 @@
                         <th class="p-4 text-center">Convenio</th>
                         <th class="p-4 text-right">Ventas web</th>
                         <th class="p-4 text-right">Cargo de servicio</th>
+                        <th class="p-4 text-right">Falta pagar a la empresa</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -66,9 +67,10 @@
                         <td class="p-4 text-center"><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700">{{ number_format((float) $summary->organization->commission_rate, 2) }}%</span></td>
                         <td class="p-4 text-right font-bold">S/ {{ number_format($summary->sales, 2) }}</td>
                         <td class="p-4 text-right font-black text-emerald-800">S/ {{ number_format($summary->fees, 2) }}</td>
+                        <td class="p-4 text-right font-black {{ $summary->pending > 0 ? 'text-amber-700' : 'text-slate-400' }}" data-pending-for="{{ $summary->organization->id }}">S/ {{ number_format($summary->pending, 2) }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="p-12 text-center text-slate-400">No hay empresas de transporte en este periodo.</td></tr>
+                    <tr><td colspan="5" class="p-12 text-center text-slate-400">No hay empresas de transporte en este periodo.</td></tr>
                 @endforelse
                 </tbody>
             </table>

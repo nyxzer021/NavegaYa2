@@ -121,6 +121,18 @@ class CompanyCollections
         ];
     }
 
+    /**
+     * Lo que NavegaYA todavía le debe hoy a la empresa por sus pasajes web, en céntimos.
+     */
+    public function pendingCents(Organization $organization): int
+    {
+        $sales = $this->sales($organization)->with('reservation')->orderBy('paid_at')->orderBy('id')->get();
+        $refunds = WebFareRefund::query()->where('organization_id', $organization->id)->get();
+        $payouts = OperatorPayout::query()->where('organization_id', $organization->id)->with('items')->get();
+
+        return max(0, $this->balance($sales, $refunds, $payouts, now()->addYear(), '2999-12-31'));
+    }
+
     public function recordPayout(Request $request, Organization $organization, string $paidOn, string $amount, string $method, string $operation, ?string $note): OperatorPayout
     {
         $cents = $this->cents($amount);
