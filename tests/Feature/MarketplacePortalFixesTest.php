@@ -16,6 +16,23 @@ class MarketplacePortalFixesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_suspension_requires_a_reason_and_keeps_the_listing_private(): void
+    {
+        [$owner, $listing] = $this->business();
+        $admin = $this->superAdmin();
+        $this->actingAs($admin);
+        foreach (['observe', 'reject', 'suspend'] as $decision) {
+            $this->patch(route('admin.tourism-partners.moderate', $listing), ['decision' => $decision])->assertSessionHasErrors('moderation_notes');
+        }
+        $this->patch(route('admin.tourism-partners.moderate', $listing), ['decision' => 'suspend', 'moderation_notes' => 'Revisar los datos'])->assertSessionHasNoErrors();
+        $this->get(route('admin.tourism-partners.index', ['status' => 'suspended']))->assertOk()->assertSee($listing->name);
+        $this->get(route('guide.show', $listing))->assertOk();
+        $this->get(route('admin.destination-listings.edit', [$listing->type, $listing]))->assertForbidden();
+        $this->patch(route('admin.destination-listings.update', [$listing->type, $listing]))->assertForbidden();
+        $this->actingAs($owner)->get(route('guide.show', $listing))->assertNotFound();
+        $this->patch(route('marketplace.update'), ['action' => 'submit'])->assertForbidden();
+    }
+
     public function test_an_observed_page_shows_its_label_and_the_reason_to_the_business(): void
     {
         [$owner, $listing] = $this->business();

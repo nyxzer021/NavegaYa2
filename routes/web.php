@@ -458,6 +458,7 @@ Route::middleware(['auth', 'role:super_admin|admin', 'permission'])->prefix('adm
     Route::get('/publicidad-pautas', [AdminAdvertisementController::class, 'index'])->name('advertisements.index');
     Route::post('/publicidad-pautas', [AdminAdvertisementController::class, 'store'])->name('advertisements.store');
     Route::patch('/publicidad-pautas/{ad}', [AdminAdvertisementController::class, 'update'])->name('advertisements.update');
+    Route::patch('/publicidad-pautas/{ad}/rechazar', [AdminAdvertisementController::class, 'reject'])->name('advertisements.reject');
     Route::patch('/publicidad-pautas/{ad}/aprobar', [AdminAdvertisementController::class, 'approve'])->name('advertisements.approve');
     Route::patch('/publicidad-pautas/{ad}/pausar', [AdminAdvertisementController::class, 'pause'])->name('advertisements.pause');
     Route::patch('/publicidad-pautas/{ad}/reactivar', [AdminAdvertisementController::class, 'resume'])->name('advertisements.resume');

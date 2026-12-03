@@ -47,7 +47,7 @@ class AdminGovernanceTest extends TestCase
         $this->get(route('admin.sales.index'))->assertOk();
         $this->get(route('admin.ports.index'))->assertOk();
         $this->get(route('admin.master-routes.index'))->assertOk();
-        $this->get(route('admin.tourism-partners.index'))->assertOk()->assertSee('Negocios, fichas y moderación');
+        $this->get(route('admin.tourism-partners.index'))->assertOk()->assertSee('Negocios anunciantes');
         $this->get(route('admin.advertisements.index'))->assertOk()->assertSee('Carrusel y campañas');
         $this->get(route('admin.refunds.index'))->assertOk()->assertSee('Devoluciones a viajeros');
         $this->get('/admin/carga-general')->assertRedirect(route('admin.cargo.index'));

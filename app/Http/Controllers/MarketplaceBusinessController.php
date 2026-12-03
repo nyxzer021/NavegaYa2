@@ -86,6 +86,7 @@ class MarketplaceBusinessController extends Controller
     public function update(Request $request): RedirectResponse
     {
         [$org,$listing] = $this->owned($request);
+        abort_if($listing->status === 'suspended', 403);
         $data = $request->validate(['destination_city_id' => ['required', Rule::exists('destination_cities', 'id')->where('is_active', true)], 'type' => ['required', Rule::in(array_keys(self::TYPES))], 'business_category_id' => ['required', Rule::exists('business_categories', 'id')->where('is_active', true)], 'name' => ['required', 'string', 'max:150'], 'description' => ['required', 'string', 'max:3000'], 'services' => ['nullable', 'string', 'max:3000'], 'address' => ['nullable', 'string', 'max:250'], 'contact_phone' => ['required', 'string', 'max:40'], 'website_url' => ['nullable', 'url', 'max:500'], 'price_reference' => ['nullable', 'string', 'max:80'], 'schedule' => ['nullable', 'array'], 'schedule.*.closed' => ['nullable', 'boolean'], 'schedule.*.open_1' => ['nullable', 'date_format:H:i'], 'schedule.*.close_1' => ['nullable', 'date_format:H:i'], 'schedule.*.open_2' => ['nullable', 'date_format:H:i'], 'schedule.*.close_2' => ['nullable', 'date_format:H:i'], 'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'images' => ['nullable', 'array', 'max:6'], 'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'action' => ['required', Rule::in(['draft', 'submit'])]]);
         $category = BusinessCategory::whereKey($data['business_category_id'])->where('listing_type', $data['type'])->where('is_active', true)->firstOrFail();
         $data['category'] = $category->name;
@@ -93,7 +94,7 @@ class MarketplaceBusinessController extends Controller
             return back()->withErrors(['images' => 'La galería admite como máximo 6 imágenes.'])->withInput();
         }
         if ($request->hasFile('banner')) {
-            if ($listing->banner_path) {
+            if ($listing->banner_path && ! $listing->images()->where('path', $listing->banner_path)->exists()) {
                 StoredFiles::deletePublic($listing->banner_path);
             } $data['banner_path'] = StoredFiles::storePublic($request->file('banner'), 'marketplace-banners');
         }
@@ -191,6 +192,7 @@ class MarketplaceBusinessController extends Controller
     {
         [$org] = $this->owned($request);
         abort_unless($advertisement->organization_id === $org->id, 404);
+        abort_unless($advertisement->status === 'active', 422);
         $advertisement->update(['status' => 'paused']);
 
         return back()->with('success', 'Campaña pausada.');
@@ -247,7 +249,7 @@ class MarketplaceBusinessController extends Controller
             return back()->withErrors(['images' => 'La galería admite como máximo 6 imágenes.']);
         }
         if ($request->hasFile('banner')) {
-            if ($listing->banner_path) {
+            if ($listing->banner_path && ! $listing->images()->where('path', $listing->banner_path)->exists()) {
                 StoredFiles::deletePublic($listing->banner_path);
             }
             $listing->update(['banner_path' => StoredFiles::storePublic($request->file('banner'), 'marketplace-banners')]);

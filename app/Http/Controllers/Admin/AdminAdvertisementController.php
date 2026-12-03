@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Advertisement;
-use App\Services\AdvertisementImageService;
 use App\Support\AuditRecorder;
-use App\Support\StoredFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -16,8 +14,13 @@ class AdminAdvertisementController extends Controller
 {
     public function index(Request $request): View
     {
+        $tabs = ['lead_pending' => 'Por revisar', 'active' => 'Publicadas', 'paused' => 'Pausadas', 'rejected' => 'Rechazadas', 'expired' => 'Vencidas'];
+        $status = $request->string('status', 'lead_pending')->value();
+        abort_unless(isset($tabs[$status]), 404);
         $ads = Advertisement::query()
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')))
+            ->when($status === 'expired', fn ($q) => $q->where(fn ($q) => $q->where('status', 'expired')->orWhere(fn ($q) => $q->whereIn('status', ['active', 'paused'])->whereDate('ends_on', '<', today()))),
+                fn ($q) => $q->whereIn('status', $status === 'lead_pending' ? ['lead_pending', 'pending'] : [$status])
+                    ->when(in_array($status, ['active', 'paused'], true), fn ($q) => $q->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))))
             ->when($request->filled('search'), fn ($query) => $query->where(fn ($nested) => $nested
                 ->where('business_name', 'like', '%'.$request->string('search').'%')
                 ->orWhere('contact_name', 'like', '%'.$request->string('search').'%')
@@ -26,9 +29,8 @@ class AdminAdvertisementController extends Controller
 
         return view('admin.advertisements.index', [
             'ads' => $ads,
-            'businessTypes' => Advertisement::BUSINESS_TYPES,
-            'placements' => Advertisement::PLACEMENTS,
-            'pipeline' => Advertisement::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'status' => $status,
+            'tabs' => $tabs,
             'carouselAds' => Advertisement::query()
                 ->active()
                 ->where(fn ($query) => $query
@@ -40,47 +42,29 @@ class AdminAdvertisementController extends Controller
         ]);
     }
 
-    public function store(Request $request, AdvertisementImageService $images): RedirectResponse
+    public function store(): never
     {
-        $data = $this->validated($request);
-        $data['business_type'] ??= 'lodge_hotel';
-        $data['contact_name'] ??= $data['business_name'];
-        $data['phone_whatsapp'] ??= 'Sin registrar';
-        $data['city_destination'] ??= 'Iquitos';
-        $data['placements'] ??= ['home_carousel'];
-        $data['monthly_fee'] ??= 300;
-        $data['status'] ??= 'lead_pending';
-        $data['category'] = Advertisement::BUSINESS_TYPES[$data['business_type']];
-        $data['title'] = $data['title'] ?: $data['business_name'];
-        $this->ensureCarouselCapacity($data);
-        if ($request->hasFile('banner_image')) {
-            $data['banner_image_path'] = $images->store($request->file('banner_image'));
-        }
-        Advertisement::create($data);
-
-        return back()->with('success', 'Campaña registrada.');
+        abort(403);
     }
 
-    public function update(Request $request, Advertisement $ad, AdvertisementImageService $images): RedirectResponse
+    public function update(): never
     {
-        $data = $this->validated($request);
-        $data['category'] = Advertisement::BUSINESS_TYPES[$data['business_type']];
-        $data['title'] = $data['title'] ?: $data['business_name'];
-        $this->ensureCarouselCapacity($data, $ad);
-        if ($request->hasFile('banner_image')) {
-            $newBannerPath = $images->store($request->file('banner_image'));
-            if ($ad->banner_image_path) {
-                StoredFiles::deletePublic($ad->banner_image_path);
-            }
-            $data['banner_image_path'] = $newBannerPath;
-        }
-        $ad->update($data);
+        abort(403);
+    }
 
-        return back()->with('success', 'Campaña actualizada.');
+    public function reject(Request $request, Advertisement $ad): RedirectResponse
+    {
+        abort_unless(in_array($ad->status, ['pending', 'lead_pending'], true), 422);
+        $data = $request->validate(['reason' => ['required', 'string', 'max:1500']]);
+        $ad->update(['status' => 'rejected', 'admin_notes' => $data['reason']]);
+        AuditRecorder::record($request, 'campaign.rejected', $ad, $data, $ad->organization_id);
+
+        return back()->with('success', 'El negocio ya puede ver el motivo del rechazo.');
     }
 
     public function approve(Request $request, Advertisement $ad): RedirectResponse
     {
+        abort_unless(in_array($ad->status, ['pending', 'lead_pending'], true), 422);
         $this->ensureCarouselCapacity(['status' => 'active', 'placements' => $ad->placements], $ad);
         $startsOn = $ad->starts_on ?: today();
         $subscription = $ad->organization?->subscriptions()->with('plan')->where('status', 'active')->latest()->first();
@@ -98,6 +82,7 @@ class AdminAdvertisementController extends Controller
 
     public function pause(Request $request, Advertisement $ad): RedirectResponse
     {
+        abort_unless($ad->status === 'active', 422);
         $ad->update(['status' => 'paused']);
         AuditRecorder::record($request, 'campaign.paused', $ad, ['business' => $ad->business_name], $ad->organization_id);
 
@@ -106,32 +91,12 @@ class AdminAdvertisementController extends Controller
 
     public function resume(Request $request, Advertisement $ad): RedirectResponse
     {
+        abort_unless($ad->status === 'paused' && (! $ad->ends_on || $ad->ends_on->gte(today())), 422);
         $this->ensureCarouselCapacity(['status' => 'active', 'placements' => $ad->placements], $ad);
         $ad->update(['status' => 'active']);
         AuditRecorder::record($request, 'campaign.resumed', $ad, ['business' => $ad->business_name], $ad->organization_id);
 
         return back()->with('success', 'Anuncio reactivado.');
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'business_name' => ['required', 'string', 'max:150'],
-            'destination_city_id' => ['nullable', 'exists:destination_cities,id'],
-            'business_type' => ['nullable', 'in:'.implode(',', array_keys(Advertisement::BUSINESS_TYPES))],
-            'contact_name' => ['nullable', 'string', 'max:150'],
-            'phone_whatsapp' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'], 'city_destination' => ['nullable', 'string', 'max:100'],
-            'ruc' => ['nullable', 'digits:11'], 'placements' => ['nullable', 'array', 'min:1'],
-            'placements.*' => ['in:'.implode(',', array_keys(Advertisement::PLACEMENTS))],
-            'title' => ['nullable', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:1000'],
-            'target_url' => ['nullable', 'url', 'max:500'], 'image_url' => ['nullable', 'url', 'max:500'],
-            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:min_width=800,min_height=300'],
-            'alt_text' => ['nullable', 'string', 'max:180'],
-            'category' => ['nullable', 'string', 'max:40'], 'monthly_fee' => ['nullable', 'numeric', 'min:0'], 'starts_on' => ['nullable', 'date'],
-            'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
-            'status' => ['nullable', 'in:lead_pending,active,paused,expired'], 'display_order' => ['nullable', 'integer', 'min:1', 'max:999'], 'admin_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
     }
 
     private function ensureCarouselCapacity(array $data, ?Advertisement $advertisement = null): void

@@ -81,7 +81,7 @@ class B2BAdvertisingTest extends TestCase
         $this->assertDatabaseHas('advertisements', ['id' => $ad->id, 'status' => 'active']);
     }
 
-    public function test_super_admin_can_register_and_publish_a_home_campaign_with_an_image(): void
+    public function test_super_admin_reviews_campaigns_and_cannot_create_or_edit_them(): void
     {
         Storage::fake('public');
         Advertisement::query()->delete();
@@ -108,17 +108,15 @@ class B2BAdvertisingTest extends TestCase
             'ends_on' => today()->addMonth()->toDateString(),
             'status' => 'active',
             'banner_image' => UploadedFile::fake()->image('lodge.webp', 1200, 700),
-        ])->assertRedirect();
+        ])->assertForbidden();
+        $this->assertDatabaseMissing('advertisements', ['business_name' => 'Lodge de prueba']);
+        $campaign = Advertisement::create(['business_name' => 'Otro negocio', 'category' => 'Hotel', 'title' => 'Visita Loreto', 'status' => 'lead_pending']);
+        $this->patch(route('admin.advertisements.update', $campaign))->assertForbidden();
+        $this->patch(route('admin.advertisements.reject', $campaign))->assertSessionHasErrors('reason');
+        $this->patch(route('admin.advertisements.reject', $campaign), ['reason' => 'La portada está borrosa'])->assertSessionHasNoErrors();
+        $this->get(route('admin.advertisements.index', ['status' => 'rejected']))->assertOk()->assertSee('La portada está borrosa');
+        $this->get(route('admin.tours.index'))->assertRedirect(route('admin.tourism-partners.index'));
 
-        $campaign = Advertisement::where('business_name', 'Lodge de prueba')->firstOrFail();
-        $this->assertSame('active', $campaign->status);
-        $this->assertSame(['home_hero'], $campaign->placements);
-        Storage::disk('public')->assertExists($campaign->banner_image_path);
-
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('Hospedaje frente al río')
-            ->assertSee('Patrocinado');
     }
 
     public function test_home_displays_the_carousel_without_the_deprecated_sidebar_ad(): void

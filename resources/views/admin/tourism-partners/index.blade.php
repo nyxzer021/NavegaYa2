@@ -1,15 +1,35 @@
 @extends('layouts.admin')
 @section('content')
-@php($types=\App\Http\Controllers\MarketplaceBusinessController::TYPES)
-<div class="space-y-5">
-<x-admin.page-hero class="!mb-0" eyebrow="Marketplace turístico" title="Negocios, fichas y moderación" description="Revisa las fichas enviadas por los negocios, valida su contenido y decide si se publican en Guía Loreto." />
-<section class="grid gap-3 sm:grid-cols-3"><article class="rounded-xl border bg-white p-4"><p class="text-[10px] font-bold uppercase text-slate-400">Negocios registrados</p><strong class="mt-2 block text-2xl">{{$businessesCount}}</strong></article><article class="rounded-xl border border-amber-200 bg-amber-50 p-4"><p class="text-[10px] font-bold uppercase text-amber-700">Esperando moderación</p><strong class="mt-2 block text-2xl">{{$pendingCount}}</strong></article><article class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p class="text-[10px] font-bold uppercase text-emerald-700">Suscripciones activas</p><strong class="mt-2 block text-2xl">{{$activeSubscriptionsCount}}</strong></article></section>
-<section class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">@foreach($types as $key=>$label)<a href="{{route('admin.destination-listings.index',$key)}}" class="rounded-xl border bg-white p-3 text-xs font-bold text-slate-700 hover:border-emerald-400">{{$label}} <span class="float-right">{{\App\Models\DestinationListing::where('type',$key)->count()}} →</span></a>@endforeach</section>
-<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><div class="border-b p-4"><h2 class="text-sm font-black">Directorio y cola de revisión</h2></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th class="px-4 py-3">Negocio</th><th class="px-4 py-3">Categoría</th><th class="px-4 py-3">Plan</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Acciones</th></tr></thead><tbody class="divide-y">
-@forelse($partners as $partner) @php($subscription=$partner->organization?->subscriptions?->sortByDesc('id')->first())
-<tr class="align-top"><td class="px-4 py-3"><b>{{$partner->name}}</b><p class="text-[10px] text-slate-500">{{$partner->city?->name??'Loreto'}} · {{$partner->organization?->commercial_name??'Registro interno'}}</p></td><td class="px-4 py-3">{{$types[$partner->type]??$partner->type}}</td><td class="px-4 py-3"><b>{{$subscription?->plan?->name??'Sin plan'}}</b><p class="text-[10px]">{{ $subscription ? \App\Support\PanelLabel::status($subscription->status) : '—' }}</p></td><td class="px-4 py-3"><span class="rounded-full px-2 py-1 text-[9px] font-bold {{$partner->status==='published'?'bg-emerald-50 text-emerald-700':($partner->status==='pending_review'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-600')}}">{{ \App\Support\PanelLabel::status($partner->status) }}</span>@if($partner->moderation_notes)<p class="mt-2 max-w-xs text-[10px] text-rose-700">{{$partner->moderation_notes}}</p>@endif</td><td class="px-4 py-3"><a href="{{route('admin.destination-listings.edit',[$partner->type,$partner])}}" class="font-bold text-emerald-700">Editar ficha</a>@if($partner->status==='pending_review')<form method="POST" action="{{route('admin.tourism-partners.moderate',$partner)}}" class="mt-2 flex min-w-[280px] gap-1">@csrf @method('PATCH')<input name="moderation_notes" placeholder="Observación" class="min-w-0 flex-1 rounded-lg border-slate-200 text-[10px]"><button name="decision" value="publish" class="rounded-lg bg-emerald-700 px-2 text-white">Aprobar</button><button name="decision" value="observe" class="rounded-lg bg-amber-100 px-2 text-amber-900">Observar</button><button name="decision" value="reject" class="rounded-lg bg-rose-100 px-2 text-rose-800">Rechazar</button></form>@endif</td></tr>
-@empty<tr><td colspan="5" class="p-10 text-center text-slate-400">No hay negocios registrados.</td></tr>@endforelse
-</tbody></table></div>@if($partners->hasPages())<div class="border-t p-4">{{$partners->links()}}</div>@endif</section>
+<x-admin.page-hero eyebrow="Marketplace" title="Negocios anunciantes" description="Revisa las páginas que los negocios envían para aparecer en la guía." />
+@include('admin.partials.marketplace-tabs')
+<div class="grid gap-4 lg:grid-cols-2">
+@forelse($partners as $listing)
+    @php
+        $subscriptions = $listing->organization?->subscriptions?->sortByDesc('id');
+        $plan = $subscriptions?->firstWhere('status', 'active') ?? $subscriptions?->first();
+        $cover = \App\Support\StoredFiles::publicUrl($listing->banner_path ?: $listing->images->firstWhere('is_cover', true)?->path ?: $listing->images->first()?->path);
+    @endphp
+    <article class="overflow-hidden rounded-2xl border bg-white">
+        @if($cover)<img src="{{ $cover }}" alt="Portada de {{ $listing->name }}" class="h-40 w-full object-cover">@else<div class="bg-slate-100 p-5 text-sm text-slate-600">Sin foto de portada</div>@endif
+        <div class="space-y-3 p-5">
+            <h2 class="font-black">{{ $listing->name }}</h2>
+            <p>{{ $listing->businessCategory?->name ?: $listing->category }} · {{ $listing->city?->name ?: 'Sin ciudad' }}</p>
+            <p class="text-sm">Plan: {{ $plan?->plan?->name ?: 'Sin plan registrado' }} · Vencimiento: {{ $plan?->ends_on?->format('d/m/Y') ?: 'Sin fecha' }}</p>
+            <p class="text-sm font-bold">{{ ['pending_review'=>'Por revisar','published'=>'Publicado','observed'=>'Observado','rejected'=>'Rechazado','suspended'=>'Suspendido'][$status] }}</p>
+            @if($listing->moderation_notes)<p class="text-sm">{{ $listing->moderation_notes }}</p>@endif
+            <a class="inline-block font-bold text-emerald-800 underline" target="_blank" rel="noopener" href="{{ route('guide.show',$listing) }}">Ver su página ↗</a>
+            <form method="POST" action="{{ route('admin.tourism-partners.moderate',$listing) }}" class="space-y-2">
+                @csrf @method('PATCH')
+                <label class="block text-sm">Nota para el negocio<textarea required maxlength="1500" name="moderation_notes" class="mt-1 block w-full rounded-lg border-slate-300"></textarea></label>
+                <div class="flex flex-wrap gap-2">
+                @foreach(['publish'=>'Aprobar','observe'=>'Observar','reject'=>'Rechazar','suspend'=>'Suspender'] as $value=>$label)
+                    <button name="decision" value="{{ $value }}" @if($value==='publish') formnovalidate @endif class="rounded-lg border px-3 py-2 text-sm font-bold {{ $value==='publish'?'bg-emerald-800 text-white':'bg-white' }}">{{ $label }}</button>
+                @endforeach
+                </div>
+            </form>
+        </div>
+    </article>
+@empty<p class="rounded-xl border bg-white p-5">No hay negocios en esta pestaña.</p>@endforelse
 </div>
+{{ $partners->links() }}
 @endsection
-

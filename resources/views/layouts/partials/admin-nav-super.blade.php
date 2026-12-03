@@ -28,7 +28,6 @@
         ['label' => 'marketplace', 'items' => [
             $item('advertisers', route('admin.tourism-partners.index'), request()->routeIs('admin.tourism-partners.*', 'admin.destination-listings.*'), '#534AB7', 'company_details'),
             $item('categories', route('admin.business-categories.index'), request()->routeIs('admin.business-categories.*'), '#534AB7', 'page_sections'),
-            $item('experiences', route('admin.tours.index'), request()->routeIs('admin.tours.*'), '#534AB7', 'routes'),
             $item('campaigns', route('admin.advertisements.index'), request()->routeIs('admin.advertisements.*', 'admin.ads.*'), '#534AB7', 'advertising'),
             $item('plans', route('admin.advertising-subscriptions.index'), request()->routeIs('admin.advertising-subscriptions.*'), '#534AB7', 'receipts'),
         ]],

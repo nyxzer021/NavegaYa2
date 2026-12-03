@@ -15,11 +15,9 @@ class AdminDestinationListingController
 {
     private const TYPES = MarketplaceBusinessController::TYPES;
 
-    public function index(string $type): View
+    public function index(string $type): RedirectResponse
     {
-        $this->type($type);
-
-        return view('admin.destination-listings.index', ['type' => $type, 'title' => self::TYPES[$type], 'items' => DestinationListing::with(['city', 'images', 'businessCategory', 'organization'])->where('type', $type)->latest()->get()]);
+        return redirect()->route('admin.tourism-partners.index');
     }
 
     public function create(string $type): View
@@ -83,6 +81,7 @@ class AdminDestinationListingController
 
     private function type(string $type): void
     {
+        abort_if(auth()->user()->roles()->where('code', 'super_admin')->exists(), 403);
         abort_unless(array_key_exists($type, self::TYPES), 404);
     }
 

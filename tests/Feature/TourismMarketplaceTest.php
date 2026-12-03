@@ -120,23 +120,30 @@ class TourismMarketplaceTest extends TestCase
         $this->get(route('guide.show', $listing))->assertOk()->assertSee('La habitación y la vista se ven excelentes.');
     }
 
-    public function test_superadmin_manages_master_categories_and_assisted_form_cannot_publish_directly(): void
+    public function test_superadmin_manages_categories_and_cannot_create_assisted_listings(): void
     {
         $admin = User::factory()->create();
         $admin->roles()->attach(Role::firstOrCreate(['code' => 'super_admin'], ['name' => 'Superadministrador']));
 
         $this->actingAs($admin)->post(route('admin.business-categories.store'), [
-            'code' => 'eco_lodge', 'listing_type' => 'lodging', 'name' => 'Eco lodge', 'icon' => '🛖', 'description' => 'Hospedaje sostenible', 'sort_order' => 15, 'is_active' => 1,
+            'code' => 'eco_lodge', 'listing_type' => 'lodging', 'name' => 'Eco lodge', 'icon' => 'hotel', 'description' => 'Hospedaje sostenible', 'sort_order' => 15, 'is_active' => 1,
         ])->assertSessionHasNoErrors();
-        $category = BusinessCategory::where('code', 'eco_lodge')->firstOrFail();
+        $category = BusinessCategory::where('code', 'eco-lodge')->firstOrFail();
         $this->get(route('admin.business-categories.index'))->assertOk()->assertSee('Eco lodge');
 
         $city = DestinationCity::where('name', 'Iquitos')->firstOrFail();
         $this->post(route('admin.destination-listings.store', 'lodging'), [
             'destination_city_id' => $city->id, 'business_category_id' => $category->id, 'name' => 'Lodge asistido', 'description' => 'Borrador creado con asistencia.',
-        ])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('destination_listings', ['name' => 'Lodge asistido', 'status' => 'draft', 'is_active' => false, 'is_featured' => false]);
-        $this->get(route('admin.destination-listings.create', 'lodging'))->assertOk()->assertDontSee('Mostrar destacado en portada')->assertDontSee('> Publicar<', false);
+        ])->assertForbidden();
+        $this->assertDatabaseMissing('destination_listings', ['name' => 'Lodge asistido']);
+        $this->get(route('admin.destination-listings.create', 'lodging'))->assertForbidden();
+        $form = ['listing_type' => 'lodging', 'name' => 'Eco lodge', 'icon' => 'bed', 'sort_order' => 15];
+        $this->post(route('admin.business-categories.store'), $form)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('business_categories', ['code' => 'eco-lodge-2']);
+        $this->patch(route('admin.business-categories.update', $category), ['name' => 'Hotel del río'] + $form)->assertSessionHasNoErrors();
+        $this->assertSame('eco-lodge', $category->fresh()->code);
+        $this->post(route('admin.business-categories.store'), ['icon' => 'desconocido'] + $form)->assertSessionHasErrors('icon');
+
     }
 
     public function test_marketplace_owner_can_submit_and_pause_only_its_own_campaign(): void
@@ -205,6 +212,8 @@ class TourismMarketplaceTest extends TestCase
         ]);
 
         $this->actingAs($otherOwner)->patch(route('marketplace.campaigns.pause', $campaign))->assertNotFound();
+        $this->actingAs($owner)->patch(route('marketplace.campaigns.pause', $campaign))->assertUnprocessable();
+        $campaign->update(['status' => 'active']);
         $this->actingAs($owner)->patch(route('marketplace.campaigns.pause', $campaign))->assertSessionHasNoErrors();
         $this->assertSame('paused', $campaign->fresh()->status);
     }

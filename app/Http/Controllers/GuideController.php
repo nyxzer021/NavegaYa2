@@ -39,8 +39,11 @@ class GuideController extends Controller
 
     public function show(DestinationListing $listing): View
     {
-        abort_unless($listing->isPubliclyVisible(), 404);
-        $listing->increment('views');
+        if ($listing->isPubliclyVisible()) {
+            $listing->increment('views');
+        } else {
+            abort_unless(auth()->user()?->roles()->where('code', 'super_admin')->exists(), 404);
+        }
         $reviews = $listing->organization?->reviews()->with('user')->where('status', 'approved')->latest()->take(20)->get() ?? collect();
 
         return view('guide.show', ['listing' => $listing->load(['city', 'images.reviews.user', 'offers' => fn ($q) => $q->where('is_active', true)]), 'types' => MarketplaceBusinessController::TYPES, 'reviews' => $reviews, 'ratingAverage' => round((float) $reviews->avg('rating'), 1)]);
