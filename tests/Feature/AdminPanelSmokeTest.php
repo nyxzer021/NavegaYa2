@@ -38,9 +38,8 @@ class AdminPanelSmokeTest extends TestCase
         $this->actingAs($admin);
 
         $expected = [
-            'admin.base-policies.index' => 'Políticas base · NavegaYA',
-            'admin.company-policies.index' => 'Políticas de empresas · NavegaYA',
-            'admin.content-moderation.index' => 'Contenido por moderar · NavegaYA',
+            'admin.policies.index' => 'Políticas · NavegaYA',
+            'admin.moderation.index' => 'Moderación · NavegaYA',
             'admin.reports.index' => 'Reportes · NavegaYA',
             'admin.sales.index' => 'Ventas de pasajes · NavegaYA',
         ];

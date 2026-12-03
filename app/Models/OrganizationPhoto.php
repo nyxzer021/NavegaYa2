@@ -9,8 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class OrganizationPhoto extends Model
 {
     protected $fillable = [
-        'organization_id', 'album_id', 'company_review_id', 'path', 'caption', 'status', 'alt_text', 'sort_order',
+        'organization_id', 'album_id', 'company_review_id', 'path', 'caption', 'author_id', 'status', 'alt_text', 'sort_order',
     ];
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
 
     public function organization(): BelongsTo
     {

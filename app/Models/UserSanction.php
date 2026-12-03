@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserSanction extends Model
 {
-    protected $fillable = ['user_id', 'kind', 'reason', 'ends_at', 'created_by', 'revoked_at'];
+    protected $fillable = ['user_id', 'kind', 'reason', 'ends_at', 'created_by', 'revoked_at', 'content_type', 'content_id', 'content_summary'];
 
     protected function casts(): array
     {
@@ -15,6 +15,11 @@ class UserSanction extends Model
             'ends_at' => 'datetime',
             'revoked_at' => 'datetime',
         ];
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function user(): BelongsTo

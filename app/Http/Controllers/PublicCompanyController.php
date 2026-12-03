@@ -202,7 +202,7 @@ class PublicCompanyController
             ? route('travels.index', ['vista' => 'historial'])
             : route('companies.show', $organization).'#opiniones';
 
-        return redirect()->to($destination)->with('success', 'Tu opinión fue enviada y está pendiente de revisión.');
+        return redirect()->to($destination)->with('success', 'Tu opinión se publicará después de la revisión');
     }
 
     public function comment(Request $request, Organization $organization): RedirectResponse
@@ -227,11 +227,11 @@ class PublicCompanyController
             'user_id' => $request->user()->id,
             'rating' => $data['rating'],
             'comment' => $data['comment'],
-            'status' => 'published',
+            'status' => 'pending',
         ]);
 
         return redirect()->to(route('companies.show', $organization).'#opiniones')
-            ->with('success', 'Tu comentario quedó registrado.');
+            ->with('success', 'Tu opinión se publicará después de la revisión');
     }
 
     public function photoComments(Organization $organization, OrganizationPhoto $photo): JsonResponse
@@ -262,7 +262,7 @@ class PublicCompanyController
             'status' => 'pending',
         ]);
 
-        return response()->json(['id' => $comment->id, 'status' => 'pending'], 201);
+        return response()->json(['id' => $comment->id, 'status' => 'pending', 'message' => 'Tu opinión se publicará después de la revisión'], 201);
     }
 
     public function togglePhotoLike(Request $request, Organization $organization, OrganizationPhoto $photo): JsonResponse

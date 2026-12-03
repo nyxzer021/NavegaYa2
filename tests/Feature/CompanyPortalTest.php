@@ -116,7 +116,7 @@ class CompanyPortalTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('Salidas diarias desde Pebas.', $organization->fresh()->public_description);
-        $this->assertSame('published', $organization->fresh()->profile_content_status);
+        $this->assertSame('pending', $organization->fresh()->profile_content_status);
     }
 
     public function test_company_can_enable_both_transports_from_its_fleet(): void

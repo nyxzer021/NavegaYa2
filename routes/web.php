@@ -394,10 +394,10 @@ Route::middleware(['auth', 'role:super_admin|admin', 'permission'])->prefix('adm
         Route::post('/cobros-conciliacion/revisar', [AdminReconciliationController::class, 'review'])->name('reconciliation.review');
         Route::get('/cobros-conciliacion.csv', [AdminReconciliationController::class, 'export'])->name('reconciliation.export');
     });
-    Route::get('/politicas-base', [AdminContentPolicyController::class, 'base'])->name('base-policies.index');
+    Route::redirect('/politicas-base', '/admin/politicas')->name('base-policies.index');
     Route::post('/politicas-base', [AdminContentPolicyController::class, 'updateBase'])->name('base-policies.update');
-    Route::get('/politicas-de-empresas', [AdminContentPolicyController::class, 'companies'])->name('company-policies.index');
-    Route::get('/contenido-por-moderar', [AdminContentPolicyController::class, 'moderation'])->name('content-moderation.index');
+    Route::redirect('/politicas-de-empresas', '/admin/politicas')->name('company-policies.index');
+    Route::redirect('/contenido-por-moderar', '/admin/moderacion')->name('content-moderation.index');
     Route::patch('/contenido-por-moderar/fotos/{photo}', [AdminContentPolicyController::class, 'updatePhoto'])->name('content-moderation.photos.update');
     Route::patch('/contenido-por-moderar/comentarios/{comment}', [AdminContentPolicyController::class, 'updateComment'])->name('content-moderation.comments.update');
     Route::post('/contenido-por-moderar/sanciones', [AdminContentPolicyController::class, 'storeSanction'])->name('content-moderation.sanctions.store');
@@ -424,6 +424,10 @@ Route::middleware(['auth', 'role:super_admin|admin', 'permission'])->prefix('adm
     Route::get('/itinerarios', [AdminItineraryController::class, 'index'])->name('itineraries.index');
     Route::get('/incidencias', [AdminIncidentController::class, 'index'])->name('incidents.index');
     Route::get('/incidencias/fotos/{photo}', [AdminIncidentController::class, 'photo'])->name('incidents.photos.show');
+    Route::patch('/moderacion/contenido/{type}/{id}', [AdminModerationController::class, 'decide'])->name('moderation.decide');
+    Route::put('/moderacion/palabras', [AdminModerationController::class, 'words'])->name('moderation.words');
+    Route::patch('/moderacion/bloqueos/{sanction}', [AdminModerationController::class, 'revoke'])->name('moderation.revoke');
+    Route::get('/politicas', [AdminContentPolicyController::class, 'base'])->name('policies.index');
     Route::get('/moderacion', [AdminModerationController::class, 'index'])->name('moderation.index');
     Route::patch('/moderacion/opiniones/{review}', [AdminModerationController::class, 'moderateReview'])->name('moderation.reviews');
     Route::patch('/moderacion/perfiles/{organization}', [AdminModerationController::class, 'moderateProfile'])->name('moderation.profiles');
@@ -496,7 +500,7 @@ Route::middleware(['auth', 'role:super_admin|admin', 'permission'])->prefix('adm
     Route::get('/destinos', [AdminDestinationController::class, 'index'])->name('destinations.index');
     Route::get('/destinos/crear', [AdminDestinationController::class, 'create'])->name('destinations.create');
     Route::post('/destinos', [AdminDestinationController::class, 'store'])->name('destinations.store');
-    Route::get('/destinos/valoraciones', [AdminDestinationController::class, 'reviews'])->name('destinations.reviews');
+    Route::redirect('/destinos/valoraciones', '/admin/moderacion?type=destino')->name('destinations.reviews');
     Route::patch('/destinos/valoraciones/{review}/aprobar', [AdminDestinationController::class, 'approveReview'])->name('destinations.reviews.approve');
     Route::get('/destinos/{city}/editar', [AdminDestinationController::class, 'edit'])->name('destinations.edit');
     Route::patch('/destinos/{city}', [AdminDestinationController::class, 'update'])->name('destinations.update');

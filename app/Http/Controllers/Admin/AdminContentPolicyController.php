@@ -8,8 +8,6 @@ use App\Models\Organization;
 use App\Models\OrganizationPhoto;
 use App\Models\PhotoComment;
 use App\Models\PolicyDocument;
-use App\Models\User;
-use App\Models\UserSanction;
 use App\Support\AuditRecorder;
 use App\Support\TravelPolicy;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +21,7 @@ class AdminContentPolicyController extends Controller
         $document = TravelPolicy::ensureBase();
 
         return view('admin.policies.base', [
+            'companies' => Organization::where('type', 'transport_company')->with('travelPolicyDocument.versions')->orderBy('legal_name')->get(),
             'document' => $document,
             'current' => $document->current(),
             'versions' => $document->versions()->orderByDesc('version')->get(),
@@ -111,28 +110,6 @@ class AdminContentPolicyController extends Controller
 
     public function storeSanction(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'kind' => ['required', 'in:warning,suspension,ban'],
-            'reason' => ['required', 'string', 'min:5', 'max:500'],
-            'ends_at' => ['nullable', 'date', 'required_if:kind,suspension'],
-        ], [
-            'ends_at.required_if' => 'Indica hasta cuándo dura la suspensión.',
-        ]);
-        $user = User::query()->findOrFail($data['user_id']);
-        $sanction = UserSanction::create([
-            'user_id' => $user->id,
-            'kind' => $data['kind'],
-            'reason' => $data['reason'],
-            'ends_at' => $data['kind'] === 'suspension' ? $data['ends_at'] : null,
-            'created_by' => $request->user()->id,
-        ]);
-        AuditRecorder::record($request, 'user_sanction_created', $sanction, [
-            'user_id' => $user->id,
-            'kind' => $data['kind'],
-            'reason' => $data['reason'],
-        ]);
-
-        return back()->with('success', 'La sanción quedó registrada.');
+        abort(403);
     }
 }

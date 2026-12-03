@@ -1,32 +1,63 @@
 @extends('layouts.admin')
-@section('title','Moderación de contenido · NavegaYA')
+@section('title','Moderación · NavegaYA')
 @section('content')
-<div class="w-full min-w-0 space-y-4">
-    <x-admin.page-hero class="!mb-0" eyebrow="Control de contenido público" title="Moderación de contenido" description="Decide qué reportes, imágenes y opiniones pueden permanecer visibles para los viajeros.">
-        <x-slot:actions><span class="rounded-full bg-amber-400 px-3 py-1.5 text-xs font-black text-emerald-950">{{ $openCount + $pendingProfiles->count() + $pendingReviewCount }} pendientes</span></x-slot:actions>
-    </x-admin.page-hero>
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 lg:grid-cols-4">
-            @foreach([['Reportes abiertos',$openCount,'Denuncias de usuarios'],['Prioridad alta',$highCount,'Atención inmediata'],['Imágenes pendientes',$pendingProfiles->count(),'Perfiles de empresas'],['Opiniones pendientes',$pendingReviewCount,'Viajeros verificados']] as [$label,$value,$copy])
-                <article class="border-b border-r border-slate-200 p-3 lg:border-b-0"><span class="text-[9px] font-black uppercase text-slate-400">{{ $label }}</span><strong class="mt-1 block text-xl text-slate-950">{{ $value }}</strong><small class="text-[10px] text-slate-400">{{ $copy }}</small></article>
-            @endforeach
+<x-admin.page-hero eyebrow="Contenido y moderación" title="Moderación" description="Revisa las opiniones, fotos y reportes antes de mostrarlos al público.">
+    <x-slot:actions><a class="rounded-lg bg-amber-400 px-4 py-2 font-bold text-slate-950" href="{{ route('admin.moderation.index',['tab'=>'words']) }}">Filtro de palabras</a></x-slot:actions>
+</x-admin.page-hero>
+<nav class="my-4 flex flex-wrap gap-2">
+@foreach(['queue'=>'Contenido','blocked'=>'Usuarios bloqueados','words'=>'Filtro de palabras'] as $key=>$label)
+    <a class="rounded-lg border px-4 py-2 font-bold {{ $tab===$key?'bg-emerald-900 text-white':'bg-white' }}" href="{{ route('admin.moderation.index',['tab'=>$key]) }}">{{ $label }}</a>
+@endforeach
+</nav>
+@if(session('success'))<p role="status" class="mb-4 rounded-xl bg-emerald-50 p-4">{{ session('success') }}</p>@endif
+@if($errors->any())<p role="alert" class="mb-4 rounded-xl bg-rose-50 p-4">{{ $errors->first() }}</p>@endif
+@if($tab==='words')
+<form method="POST" action="{{ route('admin.moderation.words') }}" class="space-y-3 rounded-xl border bg-white p-5">
+    @csrf @method('PUT')<label class="block font-bold">Palabras para revisar<textarea class="mt-2 block w-full rounded-lg" rows="8" name="words">{{ old('words',$words) }}</textarea></label>
+    <p>Escribe una palabra o frase por línea. Las coincidencias aparecen primero en la lista.</p>
+    <button class="rounded-lg bg-emerald-800 px-4 py-2 text-white">Guardar palabras</button>
+</form>
+@elseif($tab==='blocked')
+@forelse($blocks as $block)
+<article class="mb-3 space-y-2 rounded-xl border bg-white p-5">
+    <h2 class="font-bold">{{ $block->user?->name }} · {{ $block->user?->email }}</h2>
+    <p>{{ $block->reason }}</p><p>Desde {{ $block->created_at->format('d/m/Y H:i') }} · {{ $block->ends_at ? 'Hasta '.$block->ends_at->format('d/m/Y H:i') : 'Permanente' }}</p>
+    <p>Bloqueado por {{ $block->moderator?->name ?: 'Sin registro' }}</p>
+    <p class="whitespace-pre-line">{{ $block->content_summary ?: 'Bloqueo anterior, sin contenido asociado.' }}</p>
+    <form method="POST" action="{{ route('admin.moderation.revoke',$block) }}">@csrf @method('PATCH')<button class="rounded-lg border px-3 py-2">Desbloquear</button></form>
+</article>
+@empty<p class="rounded-xl border bg-white p-5">No hay usuarios bloqueados.</p>@endforelse
+{{ $blocks->links() }}
+@else
+<form method="GET" class="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4">
+    <label>Tipo<select name="type" class="block rounded-lg"><option value="">Todos</option>@foreach(\App\Support\ModerationQueue::TYPES as $key=>$label)<option value="{{ $key }}" @selected(request('type')===$key)>{{ $label }}</option>@endforeach</select></label>
+    <label>Estado<select name="status" class="block rounded-lg">@foreach(['pending'=>'Pendiente','published'=>'Publicado','hidden'=>'Oculto'] as $key=>$label)<option value="{{ $key }}" @selected($status===$key)>{{ $label }}</option>@endforeach</select></label>
+    <button class="rounded-lg bg-emerald-800 px-4 py-2 text-white">Filtrar</button>
+</form>
+@forelse($cards as $card)
+<article class="mb-4 space-y-3 rounded-2xl border bg-white p-5">
+    @if($card['flagged'])<strong class="inline-block rounded-lg bg-rose-100 px-3 py-1 text-rose-800">Posible contenido ofensivo</strong>@endif
+    <h2 class="font-bold">{{ \App\Support\ModerationQueue::TYPES[$card['type']] }} · {{ $card['where'] ?: 'Sin ubicación' }}</h2>
+    <p class="text-sm">{{ $card['author']?->name ?: 'Autor sin registrar' }} · {{ $card['author']?->email }} · {{ $card['date']?->format('d/m/Y H:i') }}</p>
+    @if($card['rating'])<p>{{ $card['rating'] }} de 5 estrellas</p>@endif
+    <p class="whitespace-pre-line break-words">{{ $card['text'] }}</p>
+    @foreach($card['images'] as $src)<a href="{{ $src }}" target="_blank" rel="noopener"><img class="max-h-72 max-w-full object-contain" src="{{ $src }}" alt="Foto enviada para revisión"></a>@endforeach
+    @if($card['url'])<a class="inline-block font-semibold text-emerald-800 underline" href="{{ $card['url'] }}" target="_blank" rel="noopener">Ver página pública</a>@endif
+    <form method="POST" action="{{ route('admin.moderation.decide',[$card['type'],$card['id']]) }}" class="space-y-3 border-t pt-3">
+        @csrf @method('PATCH')
+        <div class="flex flex-wrap gap-3">
+        <label>Motivo<select name="reason" class="block rounded-lg"><option value="">Elige un motivo</option>@foreach(\App\Support\ModerationQueue::REASONS as $value=>$label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+        <label>Nota si eliges «Otro»<input name="note" maxlength="350" class="block rounded-lg"></label>
+        @if($card['blockable'])<label>Duración del bloqueo<select name="duration" class="block rounded-lg"><option value="7">7 días</option><option value="30">30 días</option><option value="permanent">Permanente</option></select></label>@endif
         </div>
-        <nav class="flex gap-1 overflow-x-auto p-2" aria-label="Bandejas de moderación">
-            @foreach([['reports',' Reportes',$openCount],['profiles',' Imágenes',$pendingProfiles->count()],['reviews','Opiniones',$pendingReviewCount]] as [$key,$label,$count])
-                <a href="{{ route('admin.moderation.index',['tab'=>$key]) }}" class="flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-black {{ $activeTab===$key?'bg-emerald-950 text-white':'text-slate-600 hover:bg-slate-100' }}"><span>{{ $label }}</span>@if($count)<span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] text-white">{{ $count }}</span>@endif</a>
-            @endforeach
-        </nav>
-    </section>
-
-    @if($activeTab==='reports')
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4"><div><h2 class="text-base font-black text-slate-950">Reportes de usuarios</h2><p class="text-xs text-slate-500">Investiga una denuncia antes de mantener u ocultar el contenido.</p></div><div class="flex gap-1"><a href="{{route('admin.moderation.index',['tab'=>'reports','status'=>'open'])}}" class="rounded-lg px-3 py-2 text-xs font-black {{request('status','open')==='open'?'bg-emerald-950 text-white':'bg-slate-100 text-slate-600'}}">Abiertos</a><a href="{{route('admin.moderation.index',['tab'=>'reports','status'=>'resolved'])}}" class="rounded-lg px-3 py-2 text-xs font-black {{request('status')==='resolved'?'bg-emerald-950 text-white':'bg-slate-100 text-slate-600'}}">Resueltos</a></div></header>
-            <div class="divide-y divide-slate-100">@forelse($reports as $report)@php($content=$report->content)<article class="grid gap-4 p-4 lg:grid-cols-[150px_minmax(0,1fr)_280px]"><div><span class="inline-flex rounded-full px-2 py-1 text-[9px] font-black uppercase {{$report->priority==='high'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-700'}}">{{$report->priority==='high'?'Prioridad alta':'Prioridad media'}}</span><p class="mt-2 text-xs font-bold text-slate-700">{{ \App\Support\PanelLabel::reason($report->reason) }}</p><small class="text-[10px] text-slate-400">{{$report->created_at->diffForHumans()}}</small></div><div><strong class="text-xs text-slate-900">{{$report->content_type==='company_review'?'Opinión sobre empresa':'Perfil visual de empresa'}}</strong>@if($report->content_type==='company_review' && $content)<p class="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">“{{$content->comment}}”</p><small class="mt-1 block text-[10px] text-slate-400">{{$content->organization?->commercial_name ?: $content->organization?->legal_name}} · {{$content->user?->name}}</small>@elseif($content)<p class="mt-2 text-xs text-slate-600">{{$content->commercial_name ?: $content->legal_name}}</p>@else<p class="mt-2 text-xs text-rose-600">El contenido original ya no está disponible.</p>@endif @if($report->details)<p class="mt-2 text-xs text-slate-500"><b>Detalle:</b> {{$report->details}}</p>@endif @if($report->status==='resolved')<p class="mt-3 text-xs font-bold text-emerald-700">Resolución: {{$report->resolution==='hide'?'Contenido ocultado':'Contenido mantenido'}}</p><p class="text-xs text-slate-500">{{$report->moderator_notes}}</p>@endif</div><div>@if($report->status==='open')<form method="POST" action="{{route('admin.moderation.resolve',$report)}}" class="space-y-2">@csrf @method('PATCH')<textarea name="moderator_notes" required rows="2" placeholder="Justificación obligatoria" class="w-full bg-slate-50 text-xs"></textarea><div class="flex gap-2"><button name="resolution" value="keep" class="flex-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-800">Mantener</button><button name="resolution" value="hide" class="flex-1 rounded-lg bg-rose-600 px-3 py-2 text-xs font-black text-white">Ocultar</button></div></form>@else<small class="text-[10px] text-slate-400">Resuelto por {{$report->moderator?->name ?: 'Administrador'}}<br>{{$report->reviewed_at?->translatedFormat('d M Y · H:i')}}</small>@endif</div></article>@empty<div class="p-10 text-center text-xs text-slate-400">No hay reportes en esta bandeja.</div>@endforelse</div><div class="p-3">{{$reports->links()}}</div>
-        </section>
-    @elseif($activeTab==='profiles')
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><header class="border-b border-slate-100 p-4"><h2 class="text-base font-black text-slate-950">Imágenes de perfiles pendientes</h2><p class="text-xs text-slate-500">Las imágenes quedan ocultas hasta que confirmes que representan correctamente al negocio.</p></header><div class="grid gap-3 p-4 md:grid-cols-2">@forelse($pendingProfiles as $profile)<article class="rounded-xl border border-slate-200 p-3"><div class="flex gap-3"><img data-lightbox="moderacion" src="{{$profile->cover_image_path ?: asset('images/navegaya-hero-rio.png')}}" alt="" class="h-16 w-24 rounded-lg object-cover"><div><strong class="text-xs text-slate-900">{{$profile->commercial_name ?: $profile->legal_name}}</strong><p class="mt-1 text-[10px] text-slate-500">RUC {{$profile->ruc}}</p></div></div><form method="POST" action="{{route('admin.moderation.profiles',$profile)}}" class="mt-3 flex gap-2">@csrf @method('PATCH')<button name="decision" value="publish" class="flex-1 rounded-lg bg-emerald-800 px-3 py-2 text-xs font-black text-white">Aprobar</button><button name="decision" value="hide" class="flex-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-black text-rose-700">Rechazar</button></form></article>@empty<p class="p-8 text-center text-xs text-slate-400 md:col-span-2">No hay imágenes pendientes.</p>@endforelse</div></section>
-    @else
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><header class="border-b border-slate-100 p-4"><h2 class="text-base font-black text-slate-950">Opiniones pendientes</h2><p class="text-xs text-slate-500">Publica opiniones de viajeros verificados y rechaza únicamente las que incumplan las reglas.</p></header><div class="divide-y divide-slate-100">@forelse($pendingReviews as $review)<article class="grid gap-3 p-4 lg:grid-cols-[1fr_260px]"><div><div class="flex gap-3"><strong class="text-xs">{{$review->organization->commercial_name ?: $review->organization->legal_name}}</strong><span class="text-amber-500">{{str_repeat('',$review->rating)}}</span></div><p class="mt-2 text-xs text-slate-600">{{$review->comment}}</p><small class="text-[10px] text-slate-400">{{$review->user->name}} · {{$review->created_at->diffForHumans()}}</small></div><form method="POST" action="{{route('admin.moderation.reviews',$review)}}" class="flex items-end gap-2">@csrf @method('PATCH')<button name="decision" value="publish" class="flex-1 rounded-lg bg-emerald-800 px-3 py-2 text-xs font-black text-white">Publicar</button><button name="decision" value="reject" class="flex-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-black text-rose-700">Rechazar</button></form></article>@empty<div class="p-10 text-center text-xs text-slate-400">No hay opiniones pendientes.</div>@endforelse</div></section>
-    @endif
-</div>
+        <div class="flex flex-wrap gap-2">
+        <button name="action" value="publish" class="rounded-lg bg-emerald-800 px-4 py-2 text-white"><x-ui.icon name="check" class="inline h-4 w-4"/> Publicar</button>
+        <button name="action" value="hide" class="rounded-lg border px-4 py-2">Ocultar</button>
+        @if($card['blockable'])<button name="action" value="block" class="rounded-lg border border-rose-300 px-4 py-2 text-rose-800" onclick="return confirm('¿Ocultar este contenido y bloquear a su autor?')">Ocultar y bloquear al autor</button>@endif
+        </div>
+    </form>
+</article>
+@empty<p class="rounded-xl border bg-white p-5">No hay contenidos con estos filtros.</p>@endforelse
+{{ $cards->links() }}
+@endif
 @endsection

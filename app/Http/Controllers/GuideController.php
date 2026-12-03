@@ -65,15 +65,15 @@ class GuideController extends Controller
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['required', 'string', 'min:10', 'max:1200']]);
         CompanyReview::updateOrCreate(['organization_id' => $listing->organization_id, 'user_id' => $request->user()->id, 'reservation_id' => null], $data + ['status' => 'pending']);
 
-        return back()->with('success', 'Gracias. Tu opinión fue enviada a moderación.');
+        return back()->with('success', 'Tu opinión se publicará después de la revisión');
     }
 
     public function reviewImage(Request $request, DestinationListing $listing, DestinationListingImage $image): RedirectResponse
     {
         abort_unless($image->destination_listing_id === $listing->id && $listing->isPubliclyVisible(), 404);
         $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['required', 'string', 'min:3', 'max:700']]);
-        $image->reviews()->updateOrCreate(['user_id' => $request->user()->id], $data + ['status' => 'published']);
+        $image->reviews()->updateOrCreate(['user_id' => $request->user()->id], $data + ['status' => 'pending']);
 
-        return back()->with('success', 'Tu comentario y valoración se publicaron en la fotografía.');
+        return back()->with('success', 'Tu opinión se publicará después de la revisión');
     }
 }

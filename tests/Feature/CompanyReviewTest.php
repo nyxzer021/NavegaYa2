@@ -92,7 +92,7 @@ class CompanyReviewTest extends TestCase
             'organization_id' => $company->id,
             'user_id' => $user->id,
             'comment' => 'La atención en el muelle fue clara y puntual.',
-            'status' => 'published',
+            'status' => 'pending',
         ]);
         $this->get(route('companies.show', $company))
             ->assertOk()

@@ -210,7 +210,7 @@
     $supportLabel = \App\Support\PhoneNumber::display($supportNumber);
     $whatsappText = trim(($organization->whatsapp_message ?: 'Hola, vi su perfil en NavegaYA y quisiera información sobre sus viajes.').($organization->whatsappNotice() ? ' '.$organization->whatsappNotice() : ''));
     $publishedRouteCount = $organization->transportRoutes->count() + $organization->airRoutes->count();
-    $description = trim((string) $organization->public_description);
+    $description = $profilePublished ? trim((string) $organization->public_description) : '';
     $brief = $description !== '' ? \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', $description), 180) : null;
     $baseLabel = \App\Support\CompanyBase::label($organization);
     $locationLabel = $baseLabel ?: ($organization->address ?: null);

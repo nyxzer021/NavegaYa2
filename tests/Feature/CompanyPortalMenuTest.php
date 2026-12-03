@@ -98,7 +98,7 @@ class CompanyPortalMenuTest extends TestCase
                 'Marketplace',
                 'Negocios anunciantes',
                 'Contenido y moderación',
-                'Políticas base',
+                'Políticas',
                 'Sistema',
                 'Auditoría',
                 'Ayuda',

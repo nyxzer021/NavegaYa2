@@ -59,7 +59,7 @@ class CompanyPublicPresentationTest extends TestCase
         $this->assertSame('Hola, conservado.', $saved->whatsapp_message);
         $this->assertTrue($saved->show_public_whatsapp);
         $this->assertSame('/storage/covers/original.webp', $saved->cover_image_path);
-        $this->assertSame('published', $saved->profile_content_status);
+        $this->assertSame('pending', $saved->profile_content_status);
 
         $this->actingAs($otherAdmin)->patch(route('company.profile.update'), [
             'organization_id' => $organization->id,

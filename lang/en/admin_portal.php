@@ -26,6 +26,7 @@ return [
         'campaigns' => 'Carousel and campaigns',
         'plans' => 'Plans and subscriptions',
         'moderation' => 'Moderation',
+        'policies' => 'Policies',
         'base_policies' => 'Base policies',
         'company_policies' => 'Company policies',
         'content_moderation' => 'Content to moderate',

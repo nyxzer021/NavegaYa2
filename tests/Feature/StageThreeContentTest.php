@@ -188,7 +188,7 @@ class StageThreeContentTest extends TestCase
             'reservation_id' => 1,
             'rating' => 5,
             'comment' => 'No debería publicarse esta opinión.',
-        ])->assertForbidden();
+        ])->assertRedirect(route('login'))->assertSessionHasErrors('email');
     }
 
     public function test_policy_html_is_sanitized_and_a_version_can_be_restored(): void

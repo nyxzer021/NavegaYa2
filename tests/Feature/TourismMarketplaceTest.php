@@ -115,9 +115,9 @@ class TourismMarketplaceTest extends TestCase
             'rating' => 5, 'comment' => 'La habitación y la vista se ven excelentes.',
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('destination_image_reviews', [
-            'destination_listing_image_id' => $newCover->id, 'user_id' => $traveler->id, 'rating' => 5, 'status' => 'published',
+            'destination_listing_image_id' => $newCover->id, 'user_id' => $traveler->id, 'rating' => 5, 'status' => 'pending',
         ]);
-        $this->get(route('guide.show', $listing))->assertOk()->assertSee('La habitación y la vista se ven excelentes.');
+        $this->get(route('guide.show', $listing))->assertOk()->assertDontSee('La habitación y la vista se ven excelentes.');
     }
 
     public function test_superadmin_manages_categories_and_cannot_create_assisted_listings(): void

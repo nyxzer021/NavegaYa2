@@ -32,7 +32,8 @@ class CompanyPublicProfileController extends Controller
     {
         $organization = $this->organization($request);
         $data = $request->validate($this->rules(), $this->uploadMessages());
-        $data['profile_content_status'] = 'published';
+        $data['profile_content_status'] = 'pending';
+        $data['profile_author_id'] = $request->user()->id;
         if ($request->hasFile('logo')) {
             $data['logo_path'] = StoredFiles::storePublic($request->file('logo'), 'company-profiles');
         }
@@ -63,6 +64,7 @@ class CompanyPublicProfileController extends Controller
         foreach ($data['photos'] as $photo) {
             $next++;
             $organization->photos()->create([
+                'author_id' => $request->user()->id,
                 'path' => StoredFiles::storePublic($photo, 'company-profiles'),
                 'caption' => $data['caption'] ?? null,
                 'alt_text' => $data['caption'] ?? null,
@@ -70,7 +72,6 @@ class CompanyPublicProfileController extends Controller
                 'sort_order' => $next,
             ]);
         }
-        $organization->update(['profile_content_status' => 'published']);
 
         return back()->with('success', 'Las fotos quedaron pendientes de revisión. No se publican solas.');
     }
@@ -97,7 +98,9 @@ class CompanyPublicProfileController extends Controller
             'position' => $position,
         ]);
 
-        return back()->with('success', 'La portada quedó publicada.');
+        $organization->update(['profile_content_status' => 'pending', 'profile_author_id' => $request->user()->id]);
+
+        return back()->with('success', 'La portada quedó pendiente de revisión.');
     }
 
     public function destroyBanner(Request $request, OrganizationBanner $banner): RedirectResponse

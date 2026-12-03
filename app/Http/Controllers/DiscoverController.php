@@ -53,7 +53,7 @@ class DiscoverController
         abort_unless($eligible, 403);
         DestinationReview::updateOrCreate(['destination_city_id' => $city->id, 'user_id' => $request->user()->id], $data + ['status' => 'pending']);
 
-        return back()->with('success', 'Tu valoración fue enviada para revisión.');
+        return back()->with('success', 'Tu opinión se publicará después de la revisión');
     }
 
     public function advertisement(Advertisement $ad)

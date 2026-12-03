@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 class Organization extends Model
@@ -26,7 +27,7 @@ class Organization extends Model
         'address', 'website', 'status', 'is_marketplace_paused', 'marketplace_pause_reason', 'commission_rate', 'commercial_plan', 'agreement_number',
         'bank_name', 'bank_account', 'bank_cci',
         'commission_starts_on', 'commission_ends_on', 'commission_notes', 'physical_sales_commission_rate',
-        'verified_at', 'contact_verified_at', 'public_description', 'logo_path', 'cover_image_path', 'profile_content_status', 'public_presentation',
+        'verified_at', 'contact_verified_at', 'public_description', 'logo_path', 'cover_image_path', 'profile_content_status', 'profile_author_id', 'public_presentation',
         'public_primary_color', 'public_accent_color', 'baggage_hand_kg', 'baggage_hold_kg', 'baggage_air_kg', 'cargo_threshold_kg', 'refund_regret_percent',
     ];
 
@@ -47,6 +48,16 @@ class Organization extends Model
             'physical_sales_commission_rate' => 'decimal:2',
             'refund_regret_percent' => 'decimal:2',
         ];
+    }
+
+    public function travelPolicyDocument(): HasOne
+    {
+        return $this->hasOne(PolicyDocument::class)->where('kind', 'company_travel');
+    }
+
+    public function profileAuthor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'profile_author_id');
     }
 
     public function users(): BelongsToMany

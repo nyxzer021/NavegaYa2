@@ -7,6 +7,7 @@ use App\Models\ContentReport;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserSanction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -39,20 +40,32 @@ class ContentModerationTest extends TestCase
 
         $this->assertSame('rejected', $review->fresh()->status);
         $this->assertDatabaseHas('content_reports', ['id' => $report->id, 'status' => 'resolved', 'resolution' => 'hide', 'reviewed_by' => $admin->id]);
-        $this->actingAs($admin)->get(route('admin.moderation.index'))
-            ->assertOk()
-            ->assertSee('Reportes de usuarios')
-            ->assertDontSee('Imágenes de perfiles pendientes');
-        $this->get(route('admin.moderation.index', ['tab' => 'reports', 'status' => 'resolved']))
-            ->assertOk()
-            ->assertSee('Acoso');
-        $this->get(route('admin.moderation.index', ['tab' => 'profiles']))
-            ->assertOk()
-            ->assertSee('Imágenes de perfiles pendientes')
-            ->assertDontSee('Reportes de usuarios');
-        $this->get(route('admin.moderation.index', ['tab' => 'reviews']))
-            ->assertOk()
-            ->assertSee('Opiniones pendientes')
-            ->assertDontSee('Reportes de usuarios');
+        $this->get(route('admin.moderation.index', ['type' => 'reporte', 'status' => 'hidden']))->assertOk()->assertSee($review->comment);
+    }
+
+    public function test_block_from_a_card_hides_other_posts_ends_sessions_and_can_be_revoked(): void
+    {
+        $company = Organization::create(['type' => 'transport_company', 'legal_name' => 'Empresa fluvial', 'ruc' => '20123456789', 'email' => 'barco@example.test', 'status' => 'active']);
+        $author = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::firstOrCreate(['code' => 'super_admin'], ['name' => 'Administrador']));
+        $review = CompanyReview::create(['organization_id' => $company->id, 'user_id' => $author->id, 'comment' => 'P.a.L.á.B.r.a', 'rating' => 3, 'status' => 'pending']);
+        $older = CompanyReview::create(['organization_id' => $company->id, 'user_id' => $author->id, 'comment' => 'Anterior', 'rating' => 4, 'status' => 'published']);
+        $this->actingAs($admin)->put(route('admin.moderation.words'), ['words' => 'palabra'])->assertRedirect();
+        $this->get(route('admin.moderation.index'))->assertOk()->assertSee('Posible contenido ofensivo');
+        $url = route('admin.moderation.decide', ['empresa', $review->id]);
+        $this->patch($url, ['action' => 'block', 'reason' => 'otro', 'duration' => '7'])->assertSessionHasErrors('note');
+        $this->patch($url, ['action' => 'block', 'reason' => 'acoso', 'duration' => '7'])->assertSessionHasNoErrors();
+        $this->assertSame('rejected', $older->fresh()->status);
+        $block = UserSanction::activeBlock($author);
+        $this->assertSame($review->id, (int) $block->content_id);
+        $this->actingAs($author)->get(route('home'))->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->actingAs($admin)->patch(route('admin.moderation.revoke', $block))->assertRedirect();
+        $this->assertNull(UserSanction::activeBlock($author));
+        $author->roles()->attach($admin->roles()->first());
+        $this->patch($url, ['action' => 'block', 'reason' => 'acoso', 'duration' => 'permanent'])->assertForbidden();
+        $review->update(['user_id' => $admin->id]);
+        $this->patch($url, ['action' => 'block', 'reason' => 'acoso', 'duration' => '30'])->assertForbidden();
     }
 }

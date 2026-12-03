@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\CompanyReview;
 use App\Models\Organization;
+use App\Models\UserSanction;
 use App\Support\AdminScope;
+use App\Support\AuditRecorder;
 use App\Support\StoredFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +38,9 @@ class AdminOrganizationDirectoryController extends Controller
     {
         $this->authorizeOrganization($organization);
         abort_unless($review->organization_id === $organization->id, 404);
+        abort_if($review->user && UserSanction::activeBlock($review->user), 422);
         $review->update(['status' => 'published']);
+        AuditRecorder::record(request(), 'content_moderated', $review, ['decision' => 'publish']);
 
         return back()->with('success', 'Valoración publicada.');
     }

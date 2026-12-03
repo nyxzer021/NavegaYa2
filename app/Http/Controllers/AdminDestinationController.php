@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\DestinationCity;
 use App\Models\DestinationReview;
+use App\Models\UserSanction;
+use App\Support\AuditRecorder;
 use App\Support\StoredFiles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +56,9 @@ class AdminDestinationController
 
     public function approveReview(DestinationReview $review): RedirectResponse
     {
+        abort_if($review->user && UserSanction::activeBlock($review->user), 422);
         $review->update(['status' => 'published']);
+        AuditRecorder::record(request(), 'content_moderated', $review, ['decision' => 'publish']);
 
         return back()->with('success', 'Valoración publicada.');
     }

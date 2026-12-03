@@ -315,6 +315,7 @@ class CompanyDashboardController extends Controller
         }
         if ($request->hasFile('logo') || $request->hasFile('cover')) {
             $data['profile_content_status'] = 'pending';
+            $data['profile_author_id'] = $request->user()->id;
         }
         unset($data['logo'], $data['cover']);
         $organization->update($data);

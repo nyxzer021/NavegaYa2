@@ -16,6 +16,11 @@ class DestinationListing extends Model
         return ['opening_schedule' => 'array', 'is_featured' => 'boolean', 'is_active' => 'boolean'];
     }
 
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_user_id');
+    }
+
     public function city(): BelongsTo
     {
         return $this->belongsTo(DestinationCity::class, 'destination_city_id');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceUserSanction;
 use App\Http\Middleware\EnsureCompanyPortalProfile;
 use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'company.profile' => EnsureCompanyPortalProfile::class,
         ]);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureCompanyPortalProfile::class);
+        $middleware->appendToGroup('web', EnforceUserSanction::class);
         $middleware->appendToGroup('web', SetPublicLocale::class);
         $middleware->append(SecurityHeaders::class);
     })
