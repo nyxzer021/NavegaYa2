@@ -8,7 +8,7 @@ class GenerateVesselSeatLayoutRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return ! $this->user()->roles()->where('code', 'super_admin')->exists();
     }
 
     public function rules(): array

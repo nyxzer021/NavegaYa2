@@ -34,13 +34,13 @@ class AdminGovernanceTest extends TestCase
             ->assertSee('Realizadas')
             ->assertSee('Pendientes')
             ->assertSee('Reprogramadas')
-            ->assertSee('Supervisión de salidas')
+            ->assertSee('Salidas de hoy y de la semana')
             ->assertSee('Rendimiento financiero por operador')
             ->assertSee('Publicidad y anunciantes')
             ->assertSee('Auditoría')
             ->assertSee('Menú y páginas del sitio');
         $this->actingAs($admin)->get(route('admin.companies.index'))->assertOk()->assertSee('Red de empresas transportistas');
-        $this->get(route('admin.itineraries.index'))->assertOk()->assertSee('Supervisión de salidas');
+        $this->get(route('admin.itineraries.index'))->assertOk()->assertSee('Salidas de hoy y de la semana');
         $this->get(route('admin.fleet.index'))->assertRedirect(route('admin.companies.index'));
         $this->get(route('admin.settlements.index'))->assertRedirect(route('admin.commissions.index'));
         $this->get(route('admin.commissions.index'))->assertOk()->assertSee('Ganancia de NavegaYA');
@@ -184,7 +184,7 @@ class AdminGovernanceTest extends TestCase
         $this->get(route('admin.users.index', ['tab' => 'create']))
             ->assertOk()
             ->assertSee('Rutas y corredores')
-            ->assertSee('Supervisión de salidas')
+            ->assertSee('Salidas de hoy y de la semana')
             ->assertDontSee('Supervisión de itinerarios')
             ->assertSee('Revisión de flota')
             ->assertSee('Integraciones y ajustes');
@@ -214,9 +214,10 @@ class AdminGovernanceTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.itineraries.index'))
             ->assertOk()
-            ->assertSee('Supervisión de salidas')
+            ->assertSee('Salidas de hoy y de la semana')
             ->assertSee('Expreso Fluvial Marañón')
             ->assertSee('Selva Air Taxi')
+            ->assertSee('esta semana')->assertSee('cupos libres')
             ->assertSee('Pausar ventas')
             ->assertSee('Programadas')
             ->assertSee('En curso o completadas')
@@ -242,7 +243,7 @@ class AdminGovernanceTest extends TestCase
         Organization::where('ruc', '20443322110')->update(['is_marketplace_paused' => true]);
         $this->get(route('admin.itineraries.index', ['status' => 'paused']))
             ->assertOk()
-            ->assertSee('Selva Air Taxi')
+            ->assertSee('Reanudar ventas')->assertSee('Selva Air Taxi')
             ->assertDontSee('Expreso Fluvial Marañón');
 
         $this->get(route('admin.supervision.index'))->assertRedirect(route('admin.itineraries.index'));
@@ -335,6 +336,7 @@ class AdminGovernanceTest extends TestCase
         $admin = $this->userWithRole('super_admin');
         $organization = Organization::where('ruc', '20556677889')->firstOrFail();
 
+        $this->actingAs($admin)->patch(route('admin.itineraries.operator-sales', $organization), ['action' => 'pause'])->assertSessionHasErrors('reason');
         $this->actingAs($admin)->patch(route('admin.itineraries.operator-sales', $organization), [
             'reason' => 'Río alto',
         ])->assertRedirect();
@@ -343,6 +345,8 @@ class AdminGovernanceTest extends TestCase
             'id' => $organization->id,
             'is_marketplace_paused' => true,
         ]);
+        $this->patch(route('admin.itineraries.operator-sales', $organization), ['action' => 'pause', 'reason' => 'Río alto'])->assertRedirect();
+        $this->assertTrue((bool) $organization->fresh()->is_marketplace_paused);
         $this->get(route('routes.index'))->assertOk()->assertDontSee('Expreso Fluvial Marañón');
 
         $this->patch(route('admin.itineraries.operator-sales', $organization))->assertRedirect();

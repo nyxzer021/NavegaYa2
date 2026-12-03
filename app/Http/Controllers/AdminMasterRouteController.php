@@ -17,11 +17,22 @@ class AdminMasterRouteController extends Controller
     {
         $this->authorizeSuperAdmin();
 
+        return $this->catalog();
+    }
+
+    private function catalog(bool $panel = false, ?MasterRoute $masterRoute = null): View
+    {
         return view('admin.master-routes.index', [
+            'panel' => $panel,
+            ...($panel ? $this->formData($masterRoute) : []),
             'masterRoutes' => MasterRoute::with(['originPort', 'destinationPort', 'requestedOrganization'])
+                ->when(request()->filled('search'), function ($query) {
+                    $term = '%'.request()->string('search').'%';
+                    $query->where(fn ($match) => $match->where('origin_city', 'like', $term)->orWhere('destination_city', 'like', $term)->orWhere('river_basin', 'like', $term)->orWhere('code', 'like', $term));
+                })
                 ->withCount(['transportRoutes', 'airRoutes'])
                 ->orderByRaw("case when status = 'pending' then 0 when status = 'rejected' then 1 else 2 end")
-                ->orderBy('modality')->orderBy('origin_city')->orderBy('destination_city')->paginate(20),
+                ->orderBy('modality')->orderBy('origin_city')->orderBy('destination_city')->paginate(20)->withQueryString(),
         ]);
     }
 
@@ -29,14 +40,14 @@ class AdminMasterRouteController extends Controller
     {
         $this->authorizeSuperAdmin();
 
-        return view('admin.master-routes.form', $this->formData());
+        return $this->catalog(true);
     }
 
     public function store(StoreMasterRouteRequest $request): RedirectResponse
     {
         MasterRoute::create($request->validated());
 
-        return redirect()->route('admin.master-routes.index')->with('success', 'Tramo maestro creado correctamente.');
+        return redirect()->route('admin.master-routes.index')->with('success', 'Ruta oficial creada correctamente.');
     }
 
     public function show(MasterRoute $masterRoute): RedirectResponse
@@ -48,32 +59,32 @@ class AdminMasterRouteController extends Controller
     {
         $this->authorizeSuperAdmin();
 
-        return view('admin.master-routes.form', $this->formData($masterRoute));
+        return $this->catalog(true, $masterRoute);
     }
 
     public function update(StoreMasterRouteRequest $request, MasterRoute $masterRoute): RedirectResponse
     {
         $masterRoute->update($request->validated());
 
-        return redirect()->route('admin.master-routes.index')->with('success', 'Tramo maestro actualizado.');
+        return redirect()->route('admin.master-routes.index')->with('success', 'Ruta oficial actualizada.');
     }
 
     public function approve(Request $request, MasterRoute $masterRoute): RedirectResponse
     {
         $this->authorizeSuperAdmin();
-        abort_unless($masterRoute->status === 'pending', 422, 'El tramo no está pendiente.');
+        abort_unless($masterRoute->status === 'pending', 422, 'La ruta no está pendiente.');
         $masterRoute->update(['status' => 'active', 'rejection_reason' => null]);
         AuditRecorder::record($request, 'master_route_approved', $masterRoute, [
             'decision' => 'approve',
         ]);
 
-        return back()->with('success', 'Tramo aprobado. Las empresas ya pueden usarlo.');
+        return back()->with('success', 'Ruta aprobada. Las empresas ya pueden usarla.');
     }
 
     public function reject(Request $request, MasterRoute $masterRoute): RedirectResponse
     {
         $this->authorizeSuperAdmin();
-        abort_unless($masterRoute->status === 'pending', 422, 'El tramo no está pendiente.');
+        abort_unless($masterRoute->status === 'pending', 422, 'La ruta no está pendiente.');
         $data = $request->validate([
             'reason' => ['required', 'string', 'max:2000'],
         ]);
@@ -86,18 +97,18 @@ class AdminMasterRouteController extends Controller
             'reason' => $data['reason'],
         ]);
 
-        return back()->with('success', 'Tramo rechazado. La empresa verá el motivo.');
+        return back()->with('success', 'Ruta rechazada. La empresa verá el motivo.');
     }
 
     public function destroy(MasterRoute $masterRoute): RedirectResponse
     {
         $this->authorizeSuperAdmin();
         if ($masterRoute->transportRoutes()->exists() || $masterRoute->airRoutes()->exists()) {
-            return back()->with('error', 'No se puede eliminar un tramo utilizado por operadores. Suspéndelo para conservar la trazabilidad.');
+            return back()->with('error', 'No se puede eliminar una ruta utilizada por operadores. Suspéndela para conservar la trazabilidad.');
         }
         $masterRoute->delete();
 
-        return back()->with('success', 'Tramo maestro eliminado.');
+        return back()->with('success', 'Ruta oficial eliminada.');
     }
 
     /** @return array{masterRoute: ?MasterRoute, ports: Collection<int, Port>} */

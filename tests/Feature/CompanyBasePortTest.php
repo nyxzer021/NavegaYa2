@@ -73,6 +73,9 @@ class CompanyBasePortTest extends TestCase
         $this->actingAs($super)->get(route('admin.ports.index'))
             ->assertOk()
             ->assertSee('Puerto Asignado');
+        $this->get(route('admin.ports.index', ['city' => 'Nauta', 'modality' => 'fluvial']))->assertSee('Puerto Asignado');
+        $this->get(route('admin.ports.index', ['city' => 'Sin coincidencias']))->assertDontSee('Puerto Asignado');
+        $this->get(route('admin.ports.edit', $port))->assertOk()->assertSee('terminal-panel', false);
 
         $this->actingAs($super)->patch(route('admin.ports.update', $port), $this->portForm($port, false))
             ->assertRedirect()

@@ -19,10 +19,18 @@ class AdminPortController extends Controller
 {
     public function index(Request $request): View
     {
+        return $this->catalog($request);
+    }
+
+    private function catalog(Request $request, ?Port $editingPort = null): View
+    {
         return view('admin.ports.index', $this->formData([
+            'port' => $editingPort,
+            'cities' => Port::query()->distinct()->orderBy('city')->pluck('city'),
             'ports' => Port::with(['department', 'province', 'district'])
                 ->withCount(['originMasterRoutes', 'destinationMasterRoutes', 'originRoutes', 'destinationRoutes', 'baseVessels', 'baseOrganizations', 'organizationSites'])
                 ->when($request->filled('search'), fn ($query) => $query->where(fn ($nested) => $nested->where('name', 'like', '%'.$request->string('search').'%')->orWhere('city', 'like', '%'.$request->string('search').'%')))
+                ->when($request->filled('city'), fn ($query) => $query->where('city', $request->string('city')))
                 ->when($request->filled('modality'), fn ($query) => $query->where('modality', $request->string('modality')))
                 ->orderBy('modality')->orderBy('city')->orderBy('name')->get(),
             'repeatedPortLabels' => $this->repeatedPortLabels(),
@@ -43,7 +51,7 @@ class AdminPortController extends Controller
 
     public function edit(Port $port): View
     {
-        return view('admin.ports.edit', $this->formData(['port' => $port]));
+        return $this->catalog(request(), $port);
     }
 
     public function show(Port $port): RedirectResponse

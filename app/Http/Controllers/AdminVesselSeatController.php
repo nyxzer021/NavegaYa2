@@ -19,6 +19,10 @@ class AdminVesselSeatController extends Controller
     public function edit(Request $request, Vessel $vessel): View
     {
         $this->authorizeVessel($vessel);
+        if ($request->user()->roles()->where('code', 'super_admin')->exists()) {
+            return view('admin.fleet-compliance.plan', ['unit' => $vessel->load('seats')]);
+        }
+
         $deck = $request->string('deck', 'principal')->value();
         abort_unless(in_array($deck, ['principal', 'superior'], true), 404);
         $vessel->load('organization');
@@ -52,7 +56,7 @@ class AdminVesselSeatController extends Controller
 
     public function generate(GenerateVesselSeatLayoutRequest $request, Vessel $vessel): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         $data = $request->validated();
         $routePrefix = $this->routePrefix($request);
         abort_if($routePrefix === 'company' && in_array($vessel->status, ['pending_review', 'ready'], true), 422, 'No puedes modificar el plano mientras está en revisión o habilitado.');
@@ -103,7 +107,7 @@ class AdminVesselSeatController extends Controller
      */
     public function saveLayout(Request $request, Vessel $vessel): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         $this->abortIfPlanLocked($request, $vessel);
         $data = $request->validate([
             'deck' => ['required', 'in:'.implode(',', array_keys(VesselLayout::DECKS))],
@@ -126,7 +130,7 @@ class AdminVesselSeatController extends Controller
 
     public function destroyDeck(Request $request, Vessel $vessel): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         abort_if($this->routePrefix($request) === 'company' && in_array($vessel->status, ['pending_review', 'ready'], true), 422, 'No puedes modificar el plano mientras está en revisión o habilitado.');
         $deck = $request->validate(['deck' => ['required', 'in:principal,superior']])['deck'];
         $vessel->seats()->where('deck', $deck)->where('space_type', 'seat')->delete();
@@ -139,7 +143,7 @@ class AdminVesselSeatController extends Controller
 
     public function toggle(Request $request, Vessel $vessel, VesselSeat $seat): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         abort_if($this->routePrefix($request) === 'company' && in_array($vessel->status, ['pending_review', 'ready'], true), 422, 'No puedes modificar el plano mientras está en revisión o habilitado.');
         abort_unless($seat->vessel_id === $vessel->id, 404);
         $seat->update(['is_available' => ! $seat->is_available]);
@@ -149,7 +153,7 @@ class AdminVesselSeatController extends Controller
 
     public function storeHammocks(Request $request, Vessel $vessel): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         $this->abortIfPlanLocked($request, $vessel);
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:500'],
@@ -180,7 +184,7 @@ class AdminVesselSeatController extends Controller
 
     public function storeCabin(Request $request, Vessel $vessel): RedirectResponse
     {
-        $this->authorizeVessel($vessel);
+        $this->authorizePlanChange($request, $vessel);
         $this->abortIfPlanLocked($request, $vessel);
         $data = $request->validate([
             'cabin_code' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
@@ -247,6 +251,12 @@ class AdminVesselSeatController extends Controller
     private function seatData(int $vesselId, int $row, int $column, string $letter, array $data): array
     {
         return ['vessel_id' => $vesselId, 'code' => $row.$letter, 'deck' => $data['deck'], 'seat_class' => $data['seat_class'], 'space_type' => 'seat', 'row_position' => $row, 'column_position' => $column, 'is_available' => true, 'created_at' => now(), 'updated_at' => now()];
+    }
+
+    private function authorizePlanChange(Request $request, Vessel $vessel): void
+    {
+        abort_if($request->user()->roles()->where('code', 'super_admin')->exists(), 403);
+        $this->authorizeVessel($vessel);
     }
 
     private function authorizeVessel(Vessel $vessel): void

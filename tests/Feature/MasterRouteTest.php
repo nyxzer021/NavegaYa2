@@ -32,6 +32,10 @@ class MasterRouteTest extends TestCase
         $this->assertDatabaseHas('master_routes', ['code' => 'TRM-IQT-NAU', 'status' => 'active']);
         $this->assertNull(MasterRoute::where('code', 'TRM-IQT-NAU')->firstOrFail()->path_geojson);
         $this->actingAs($admin)->get(route('admin.master-routes.index'))->assertOk()->assertSee('Iquitos')->assertSee('Nauta');
+        $this->get(route('admin.master-routes.index', ['search' => 'Amazonas']))->assertSee('TRM-IQT-NAU');
+        $this->get(route('admin.master-routes.index', ['search' => 'Sin coincidencias']))->assertDontSee('TRM-IQT-NAU');
+        $this->get(route('admin.master-routes.create'))->assertOk()->assertSee('route-panel', false);
+
     }
 
     public function test_master_route_does_not_require_terminal_coordinates(): void

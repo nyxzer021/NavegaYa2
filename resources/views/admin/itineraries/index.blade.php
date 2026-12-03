@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Supervisión de salidas · NavegaYA')
+@section('title', 'Salidas de hoy y de la semana · NavegaYA')
 @section('content')
 @php
     $activeTab = in_array(request('tab'), ['resumen', 'fluvial', 'aereo'], true) ? request('tab') : 'resumen';
 @endphp
 <x-admin.module-workspace
     eyebrow="Supervisión operativa"
-    title="Supervisión de salidas"
-    description="Controla salidas, capacidad publicada, ocupación y disponibilidad del marketplace."
+    title="Salidas de hoy y de la semana"
+    description="Mira los viajes que tiene publicados cada empresa. En una emergencia (río cerrado, problemas de una empresa) puedes pausar sus ventas."
     header-tone="green"
 >
     <x-slot:actions>
@@ -43,12 +43,12 @@
             <div><p class="text-[9px] font-black uppercase tracking-[.16em] text-emerald-700">Consulta operativa</p><h3 class="mt-0.5 text-sm font-black text-slate-950">Encuentra una empresa o revisa una fecha</h3></div>
             <span class="text-[10px] font-semibold text-slate-400">Actualizado {{ now()->translatedFormat('d M Y · H:i') }}</span>
         </div>
-        <form method="GET" class="grid items-end gap-2 md:grid-cols-2 xl:grid-cols-[minmax(230px,1.5fr)_150px_170px_190px_auto_auto]">
+        <form method="GET" class="grid items-end gap-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[minmax(180px,1fr)_150px_140px_165px_auto_auto]">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
-            <label class="block min-w-0"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Empresa o RUC</span><span class="relative block"><span class="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><x-ui.icon name="search" class="h-4 w-4" /></span><input name="search" value="{{ request('search') }}" class="h-10 rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-xs" placeholder="Ej. Selva Fast o 20600513959"></span></label>
-            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Fecha de salida</span><input type="date" name="date" value="{{ request('date', $selectedDate->toDateString()) }}" class="h-10 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"></label>
-            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Modalidad</span><select name="modality" class="h-10 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"><option value="">Todas</option><option value="fluvial" @selected(request('modality') === 'fluvial')>Fluvial</option><option value="aereo" @selected(request('modality') === 'aereo')>Aéreo</option><option value="mixto" @selected(request('modality') === 'mixto')>Mixto</option></select></label>
-            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Estado comercial</span><select name="status" class="h-10 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"><option value="">Todos</option><option value="published" @selected(request('status') === 'published')>Con salidas publicadas</option><option value="without_inventory" @selected(request('status') === 'without_inventory')>Sin inventario</option><option value="paused" @selected(request('status') === 'paused')>Ventas pausadas</option></select></label>
+            <label class="block min-w-0"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Empresa o RUC</span><span class="relative block"><span class="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><x-ui.icon name="search" class="h-4 w-4" /></span><input name="search" value="{{ request('search') }}" class="h-10 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50 pl-9 pr-3 text-xs" placeholder="Ej. Selva Fast o 20600513959"></span></label>
+            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Fecha de salida</span><input type="date" name="date" value="{{ request('date', $selectedDate->toDateString()) }}" class="h-10 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"></label>
+            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Modalidad</span><select name="modality" class="h-10 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"><option value="">Todas</option><option value="fluvial" @selected(request('modality') === 'fluvial')>Fluvial</option><option value="aereo" @selected(request('modality') === 'aereo')>Aéreo</option><option value="mixto" @selected(request('modality') === 'mixto')>Mixto</option></select></label>
+            <label class="block"><span class="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-400">Estado comercial</span><select name="status" class="h-10 w-full min-w-0 rounded-xl border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"><option value="">Todos</option><option value="published" @selected(request('status') === 'published')>Con salidas publicadas</option><option value="without_inventory" @selected(request('status') === 'without_inventory')>Sin inventario</option><option value="paused" @selected(request('status') === 'paused')>Ventas pausadas</option></select></label>
             <button class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#062c21] px-5 text-xs font-black text-white shadow-sm hover:bg-emerald-900"><x-ui.icon name="search" class="h-4 w-4" /> Consultar</button>
             <a href="{{ route('admin.itineraries.index') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpiar</a>
         </form>

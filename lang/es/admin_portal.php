@@ -19,7 +19,7 @@ return [
         'fleet' => 'Flota por validar',
         'ports' => 'Puertos y aeródromos',
         'routes' => 'Rutas oficiales',
-        'departures' => 'Supervisión de salidas',
+        'departures' => 'Salidas de hoy y de la semana',
         'advertisers' => 'Negocios anunciantes',
         'categories' => 'Categorías',
         'experiences' => 'Experiencias',

@@ -82,6 +82,7 @@
     </div>
     <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" x-show="step===3" x-cloak>
         <label class="text-sm font-semibold text-slate-700">Certificado DICAPI<input name="dicapi_certificate_number" value="{{ old('dicapi_certificate_number') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento del certificado DICAPI<input type="date" name="dicapi_expires_at" value="{{ old('dicapi_expires_at', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Seguro<input name="insurance_policy" value="{{ old('insurance_policy') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Vence el seguro<input type="date" name="insurance_expires_at" value="{{ old('insurance_expires_at') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Vence la inspección<input type="date" name="inspection_expires_at" value="{{ old('inspection_expires_at') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
@@ -107,6 +108,13 @@
         <label class="text-sm font-semibold text-slate-700">Tipo<select name="aircraft_kind" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"><option value="light_aircraft">{{ __('company_portal.fleet.light_aircraft', [], 'es') }}</option>@if($hasSeaplane)<option value="seaplane">{{ __('company_portal.fleet.seaplane', [], 'es') }}</option>@endif</select></label>
         <label class="text-sm font-semibold text-slate-700">Asientos<input required type="number" min="1" max="900" name="seat_capacity" value="{{ old('seat_capacity') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Peso máximo de despegue (kg)<input type="number" step="0.01" min="0" name="max_takeoff_weight_kg" value="{{ old('max_takeoff_weight_kg') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Chalecos<input type="number" name="life_vest_count" value="{{ old('life_vest_count', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Certificado DGAC<input type="text" name="dgac_certificate_number" value="{{ old('dgac_certificate_number', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento del certificado DGAC<input type="date" name="dgac_expires_at" value="{{ old('dgac_expires_at', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Certificado de aeronavegabilidad<input type="text" name="airworthiness_certificate_number" value="{{ old('airworthiness_certificate_number', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento de aeronavegabilidad<input type="date" name="airworthiness_expires_at" value="{{ old('airworthiness_expires_at', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Póliza de seguro<input type="text" name="aviation_policy" value="{{ old('aviation_policy', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento del seguro<input type="date" name="aviation_policy_expires_at" value="{{ old('aviation_policy_expires_at', null) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Carga útil (kg)<input type="number" step="0.01" min="0" name="useful_load_kg" value="{{ old('useful_load_kg') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
         <label class="text-sm font-semibold text-slate-700">Equipaje máximo por pasajero (kg)<input type="number" step="0.01" min="0" name="max_baggage_kg_per_passenger" value="{{ old('max_baggage_kg_per_passenger') }}" class="mt-1 h-11 w-full rounded-xl border-slate-200 text-sm"></label>
     </div>
@@ -122,11 +130,35 @@
                 </div>
                 <span class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800">{{ ['ready'=>'Lista','pending_review'=>'En revisión','changes_requested'=>'Con observaciones','rejected'=>'Rechazada','draft'=>'Borrador','suspended'=>'Suspendida'][$unit->status] ?? 'En registro' }}</span>
             </div>
+            @if($unit->review_notes)
+                <p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm"><b>Observación de NavegaYA</b> {{ $unit->review_notes }}</p>
+            @endif
+            @if($unit->status === 'suspended')
+                <p class="mt-3 rounded-xl bg-rose-50 p-3 text-sm"><b>Motivo de suspensión</b> {{ $unit->suspension_reason }}</p>
+            @endif
             @if(\App\Support\FleetPlan::missingText($unit))
                 <p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-950">{{ \App\Support\FleetPlan::missingText($unit) }}</p>
             @elseif(\App\Support\FleetPlan::drawn($unit) > $unit->seat_capacity)
                 <p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{{ __('company_portal.fleet.compliance_warning', [], 'es') }}</p>
             @endif
+            <details class="my-3"><summary class="cursor-pointer font-bold">Editar datos y documentos</summary>
+                <form method="POST" action="{{ route('company.fleet.aircraft.update', $unit) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
+                    @csrf @method('PATCH')
+                    <input type="hidden" name="editing_aircraft_id" value="{{ $unit->id }}">
+                    <label class="text-sm font-bold">Nombre<input required name="name" value="{{ $unit->name }}" class="mt-1 w-full rounded-xl border-slate-200"></label>
+                    <label class="text-sm font-bold">Matrícula<input required name="registration_number" value="{{ $unit->registration_number }}" class="mt-1 w-full rounded-xl border-slate-200"></label>
+                    <label class="text-sm font-bold">Capacidad<input required name="seat_capacity" value="{{ $unit->seat_capacity }}" class="mt-1 w-full rounded-xl border-slate-200"></label>
+                    <input type="hidden" name="aircraft_kind" value="{{ $unit->aircraft_kind }}">
+        <label class="text-sm font-semibold text-slate-700">Chalecos<input type="number" name="life_vest_count" value="{{ old('life_vest_count', $unit->life_vest_count) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Certificado DGAC<input type="text" name="dgac_certificate_number" value="{{ old('dgac_certificate_number', $unit->dgac_certificate_number) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento del certificado DGAC<input type="date" name="dgac_expires_at" value="{{ old('dgac_expires_at', $unit->dgac_expires_at?->format('Y-m-d')) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Certificado de aeronavegabilidad<input type="text" name="airworthiness_certificate_number" value="{{ old('airworthiness_certificate_number', $unit->airworthiness_certificate_number) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento de aeronavegabilidad<input type="date" name="airworthiness_expires_at" value="{{ old('airworthiness_expires_at', $unit->airworthiness_expires_at?->format('Y-m-d')) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Póliza de seguro<input type="text" name="aviation_policy" value="{{ old('aviation_policy', $unit->aviation_policy) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+        <label class="text-sm font-semibold text-slate-700">Vencimiento del seguro<input type="date" name="aviation_policy_expires_at" value="{{ old('aviation_policy_expires_at', $unit->aviation_policy_expires_at?->format('Y-m-d')) }}" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></label>
+                    <button class="rounded-lg bg-emerald-900 px-4 py-2 text-white">Guardar cambios</button>
+                </form>
+            </details>
             <a href="{{ route('company.aircraft.seats',$unit) }}" class="mt-3 inline-flex text-sm font-bold text-sky-800">Configurar plano de asientos</a>
             @include('company.fleet._maintenance', ['unit' => $unit, 'action' => route('company.fleet.aircraft.maintenance.store', $unit)])
         </article>

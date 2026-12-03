@@ -94,7 +94,7 @@ class CompanyPortalMenuTest extends TestCase
                 'Ganancia de NavegaYA',
                 'Operación',
                 'Flota por validar',
-                'Supervisión de salidas',
+                'Salidas de hoy y de la semana',
                 'Marketplace',
                 'Negocios anunciantes',
                 'Contenido y moderación',

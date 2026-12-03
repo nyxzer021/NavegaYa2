@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="mx-auto max-w-6xl">
-        <x-admin.page-hero class="!mb-5" eyebrow="Catálogo operativo" title="Puertos y aeródromos" description="Catálogo maestro de terminales que luego se seleccionan al crear los tramos." />
+        <x-admin.page-hero class="!mb-5" eyebrow="Catálogo operativo" title="Puertos y aeródromos" description="Terminales donde las empresas pueden iniciar o terminar sus viajes."><x-slot:actions><a class="rounded-xl bg-amber-400 px-4 py-2 font-bold text-slate-900" href="{{ route('admin.ports.create') }}">+ Agregar puerto</a></x-slot:actions></x-admin.page-hero>
         @if (session('success'))
             <div class="mb-5 rounded-xl bg-emerald-50 px-5 py-4 font-semibold text-emerald-800"> {{ session('success') }}</div>
         @endif
@@ -22,29 +22,18 @@
         @endif
 
 
-        <details id="nuevo-puerto" class="mb-4 overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm" @if(request('nuevo') || $errors->any()) open @endif>
-            <summary class="flex cursor-pointer list-none items-center justify-between bg-emerald-50 px-5 py-3 text-sm font-black text-emerald-900">
-                <span>＋ Nuevo puerto, terminal o aeródromo</span><span class="text-xs font-semibold text-emerald-700">Registrar sin salir del catálogo</span>
-            </summary>
-            <form method="POST" action="{{ route('admin.ports.store') }}" class="border-t border-emerald-100 p-5">
-                @csrf
-                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                    <label class="text-xs font-bold text-slate-700">Departamento<input value="{{ $loreto->name }}" readonly class="mt-1 h-10 w-full rounded-lg border-slate-200 bg-slate-100 text-xs"><input type="hidden" name="department_id" value="{{ $loreto->id }}"></label>
-                    <label class="text-xs font-bold text-slate-700">Provincia<select id="newProvince" name="province_id" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"><option value="">Selecciona provincia</option>@foreach($initialProvinces as $province)<option value="{{$province->id}}" @selected(old('province_id')==$province->id)>{{$province->name}}</option>@endforeach</select></label>
-                    <label class="text-xs font-bold text-slate-700">Distrito<select id="newDistrict" name="district_id" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"><option value="">Selecciona primero la provincia</option></select></label>
-                    <label class="text-xs font-bold text-slate-700">Nombre del terminal<input name="name" value="{{old('name')}}" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs" placeholder="Ej. Puerto La Boca"></label>
-                    <label class="text-xs font-bold text-slate-700">Modalidad<select name="modality" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"><option value="fluvial" @selected(old('modality','fluvial')==='fluvial')> Fluvial</option><option value="aereo" @selected(old('modality')==='aereo')> Aéreo</option></select></label>
-                    <label class="text-xs font-bold text-slate-700">Tipo de instalación<select name="port_type" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs">@foreach(['terminal'=>'Terminal fluvial','embarcadero'=>'Embarcadero','muelle'=>'Muelle','muelle_flotante'=>'Muelle flotante','privado'=>'Puerto privado','aerodromo'=>'Aeródromo / pista','otro'=>'Otro'] as $value=>$label)<option value="{{$value}}" @selected(old('port_type','embarcadero')===$value)>{{$label}}</option>@endforeach</select></label>
-                    <label class="text-xs font-bold text-slate-700">Río, pista o referencia<input name="river" value="{{old('river')}}" required class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs" placeholder="Ej. Amazonas"></label>
-                    <label class="text-xs font-bold text-slate-700">Teléfono<input name="contact_phone" value="{{old('contact_phone')}}" class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs" placeholder="999 999 999"></label>
-                    <label class="text-xs font-bold text-slate-700 md:col-span-2">Dirección o referencia<input name="address" value="{{old('address')}}" class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"></label>
-                    <label class="text-xs font-bold text-slate-700">Latitud (opcional)<input type="number" step="0.0000001" name="latitude" value="{{old('latitude')}}" class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"></label>
-                    <label class="text-xs font-bold text-slate-700">Longitud (opcional)<input type="number" step="0.0000001" name="longitude" value="{{old('longitude')}}" class="mt-1 h-10 w-full rounded-lg border-slate-200 text-xs"></label>
-                </div>
-                @if($errors->any())<div class="mt-3 rounded-lg bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">{{$errors->first()}}</div>@endif
-                <div class="mt-4 flex justify-end"><button class="rounded-lg bg-emerald-800 px-5 py-2.5 text-xs font-black text-white hover:bg-emerald-900">Guardar terminal</button></div>
-            </form>
-        </details>
+        @if(request('nuevo') || isset($port))
+        <dialog id="terminal-panel" aria-label="Datos del puerto" class="m-0 ml-auto h-full max-h-full w-full max-w-3xl overflow-auto bg-white p-4 backdrop:bg-black/40">
+            @include('admin.ports.edit')
+        </dialog>
+        <script>const panel = document.getElementById('terminal-panel'); panel.showModal(); panel.addEventListener('close', () => location.href = @js(route('admin.ports.index')));</script>
+        @endif
+        <form method="GET" action="{{ route('admin.ports.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
+            <label>Buscar<input class="block rounded-lg" name="search" value="{{ request('search') }}"></label>
+            <label>Ciudad<select class="block rounded-lg" name="city"><option value="">Todas</option>@foreach($cities as $city)<option @selected(request('city') === $city)>{{ $city }}</option>@endforeach</select></label>
+            <label>Tipo<select class="block rounded-lg" name="modality"><option value="">Todos</option><option value="fluvial" @selected(request('modality')==='fluvial')>Puerto</option><option value="aereo" @selected(request('modality')==='aereo')>Aeródromo</option></select></label>
+            <button class="rounded-lg bg-emerald-900 px-4 py-2 text-white">Buscar</button>
+        </form>
 
         <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
             <div class="overflow-x-auto">
@@ -75,27 +64,11 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="px-6 py-12 text-center text-slate-500">Aún no hay puertos registrados. Crea el primero para comenzar a construir rutas.</td></tr>
+                            <tr><td colspan="7" class="px-6 py-12 text-center text-slate-500">No se encontraron puertos ni aeródromos.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-    <script>
-        (() => {
-            const tree = @json($locationTree);
-            const province = document.getElementById('newProvince');
-            const district = document.getElementById('newDistrict');
-            const selectedDistrict = @json((string) old('district_id'));
-            const loadDistricts = () => {
-                const row = tree.find(item => String(item.id) === String(province.value));
-                const districts = row?.districts ?? [];
-                district.innerHTML = '<option value="">Selecciona distrito</option>' + districts.map(item => `<option value="${item.id}" ${String(item.id) === selectedDistrict ? 'selected' : ''}>${item.name}</option>`).join('');
-                district.disabled = districts.length === 0;
-            };
-            province.addEventListener('change', loadDistricts);
-            if (province.value) loadDistricts();
-        })();
-    </script>
 </x-app-layout>

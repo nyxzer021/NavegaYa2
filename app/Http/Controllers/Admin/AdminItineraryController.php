@@ -38,6 +38,17 @@ class AdminItineraryController extends AdminSupervisionController
             ->get()
             ->groupBy(fn (AirDeparture $departure) => $departure->airRoute?->organization_id);
 
+        $week = [$selectedDate->copy()->startOfWeek(), $selectedDate->copy()->endOfWeek()];
+        $weeklyCounts = collect();
+        foreach ([RouteDeparture::query()->join('transport_routes', 'transport_routes.id', '=', 'route_departures.transport_route_id'), AirDeparture::query()->join('air_routes', 'air_routes.id', '=', 'air_departures.air_route_id')] as $departures) {
+            $table = $departures->getModel()->getTable();
+            $counts = $departures->whereBetween('departure_at', $week)->where($table.'.is_published', true)->whereIn($table.'.status', ['scheduled', 'boarding'])
+                ->selectRaw('organization_id, count(*) as total')->groupBy('organization_id')->pluck('total', 'organization_id');
+            foreach ($counts as $organizationId => $total) {
+                $weeklyCounts->put($organizationId, $weeklyCounts->get($organizationId, 0) + $total);
+            }
+        }
+
         $payments = Payment::query()
             ->with(['reservation.departure.transportRoute', 'reservation.airDeparture.airRoute'])
             ->whereIn('status', ['succeeded', 'confirmed'])
@@ -87,7 +98,7 @@ class AdminItineraryController extends AdminSupervisionController
             ->when($filters['modality'] ?? null, fn ($query, string $modality) => $query->where('modality', $modality))
             ->orderBy('commercial_name')
             ->get()
-            ->map(function (Organization $organization) use ($riverDepartures, $airDepartures, $payments, $riverSellingIds, $airSellingIds) {
+            ->map(function (Organization $organization) use ($weeklyCounts, $riverDepartures, $airDepartures, $payments, $riverSellingIds, $airSellingIds) {
                 $river = $riverDepartures->get($organization->id, collect());
                 $air = $airDepartures->get($organization->id, collect());
                 $publishedRiver = $river->filter(fn (RouteDeparture $departure) => $departure->is_published
@@ -133,6 +144,7 @@ class AdminItineraryController extends AdminSupervisionController
                     'modality' => $modality,
                     'modality_key' => $hasRiver && $hasAir ? 'mixto' : ($hasAir ? 'aereo' : 'fluvial'),
                     'destinations' => $destinations->take(3)->implode(', ') ?: 'Rutas locales',
+                    'weekly_count' => $weeklyCounts->get($organization->id, 0),
                     'departures_count' => $departuresCount,
                     'published_departures_count' => $publishedCount,
                     'capacity' => $riverCapacity + $airCapacity,
@@ -200,7 +212,12 @@ class AdminItineraryController extends AdminSupervisionController
     {
         abort_unless($organization->type === 'transport_company' && $organization->status === 'active', 404);
 
-        $pausing = ! $organization->is_marketplace_paused;
+        $request->validate(['action' => ['sometimes', 'in:pause,resume']]);
+        $pausing = $request->has('action') ? $request->input('action') === 'pause' : ! $organization->is_marketplace_paused;
+        if ($pausing === (bool) $organization->is_marketplace_paused) {
+            return back()->with('success', $pausing ? 'Las ventas ya están pausadas.' : 'Las ventas ya están activas.');
+        }
+
         if ($pausing) {
             $data = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
             $organization->update(['is_marketplace_paused' => true, 'marketplace_pause_reason' => $data['reason']]);

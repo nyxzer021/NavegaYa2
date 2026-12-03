@@ -19,7 +19,7 @@ return [
         'fleet' => 'Fleet pending review',
         'ports' => 'Ports and airfields',
         'routes' => 'Official routes',
-        'departures' => 'Departure supervision',
+        'departures' => 'Departures today and this week',
         'advertisers' => 'Advertising businesses',
         'categories' => 'Categories',
         'experiences' => 'Experiences',

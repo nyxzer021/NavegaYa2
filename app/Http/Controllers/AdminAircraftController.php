@@ -102,6 +102,10 @@ class AdminAircraftController extends Controller
     {
         $this->authorizeAircraft($aircraft);
 
+        if (auth()->user()->roles()->where('code', 'super_admin')->exists()) {
+            return view('admin.fleet-compliance.plan', ['unit' => $aircraft->load('seats')]);
+        }
+
         return view('admin.aircraft.seats', [
             'aircraft' => $aircraft,
             'seatRoutePrefix' => str_starts_with((string) request()->route()?->getName(), 'company.') ? 'company' : 'admin',
@@ -110,6 +114,7 @@ class AdminAircraftController extends Controller
 
     public function generateSeats(Request $request, Aircraft $aircraft): RedirectResponse
     {
+        abort_if($request->user()->roles()->where('code', 'super_admin')->exists(), 403);
         $this->authorizeAircraft($aircraft);
 
         $data = $request->validate([

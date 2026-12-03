@@ -24,6 +24,28 @@ class StageFourFleetTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_aircraft_plan_and_review_are_visible_to_the_correct_roles(): void
+    {
+        [$companyUser, $company] = $this->companyAdmin();
+        $company->update(['modality' => 'aereo']);
+        $aircraft = Aircraft::create(['organization_id' => $company->id, 'name' => 'Avión de prueba', 'registration_number' => 'OB-REV', 'seat_capacity' => 1, 'status' => 'pending_review', 'aircraft_kind' => 'light_aircraft']);
+        $this->fillAircraft($aircraft);
+        $this->actingAs($this->superAdmin())->get(route('admin.aircraft.seats', $aircraft))->assertOk()->assertViewIs('admin.fleet-compliance.plan');
+        $this->post(route('admin.aircraft.seats.generate', $aircraft))->assertForbidden();
+        $this->patch(route('admin.fleet-compliance.aircraft.verify', $aircraft), ['decision' => 'observe'])->assertSessionHasErrors('review_notes');
+        $this->patch(route('admin.fleet-compliance.aircraft.verify', $aircraft), ['decision' => 'observe', 'review_notes' => 'Actualiza el seguro'])->assertSessionHasNoErrors();
+        $this->get(route('admin.fleet-compliance.index', ['tab' => 'observed']))->assertSee('OB-REV')->assertSee('Actualiza el seguro');
+        $this->get(route('admin.fleet-compliance.index'))->assertDontSee('OB-REV');
+        $this->actingAs($companyUser)->patch(route('company.fleet.aircraft.update', $aircraft), [
+            'name' => $aircraft->name, 'registration_number' => $aircraft->registration_number,
+            'seat_capacity' => 1, 'aircraft_kind' => 'light_aircraft', 'life_vest_count' => 2,
+            'dgac_expires_at' => '2028-05-01', 'aviation_policy' => 'SEG-123',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(2, (int) $aircraft->fresh()->life_vest_count);
+        $this->assertSame('2028-05-01', $aircraft->fresh()->dgac_expires_at->toDateString());
+        $this->actingAs($companyUser)->get(route('company.fleet.index'))->assertOk()->assertSee('Actualiza el seguro');
+    }
+
     /**
      * Fija el reloj al mediodía de Lima para que "hoy" sea la misma fecha en UTC y en Lima.
      */
@@ -122,7 +144,7 @@ class StageFourFleetTest extends TestCase
         $aircraft = Aircraft::create(['organization_id' => $company->id, 'name' => 'Cessna', 'registration_number' => 'OB-FLE', 'aircraft_kind' => 'light_aircraft', 'seat_capacity' => 6, 'status' => 'ready']);
         $this->fillAircraft($aircraft);
 
-        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index'))
+        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index', ['tab' => 'approved']))
             ->assertOk()
             ->assertSee('Flota por validar')
             ->assertSee('Capacidad de las unidades habilitadas: 16 plazas')
@@ -200,7 +222,7 @@ class StageFourFleetTest extends TestCase
         $this->assertDatabaseCount('route_departures', 1);
 
         $reviewer = $this->superAdmin();
-        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index'))
+        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index', ['tab' => 'approved']))
             ->assertOk()
             ->assertSeeInOrder(['Lancha Día', 'Lancha Al Día'])
             ->assertSee('Vencido')
@@ -249,7 +271,7 @@ class StageFourFleetTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Lancha Camarote', 'En el plano', '100%']);
 
-        $this->actingAs($this->superAdmin())->get(route('admin.fleet-compliance.index'))
+        $this->actingAs($this->superAdmin())->get(route('admin.fleet-compliance.index', ['tab' => 'approved']))
             ->assertOk()
             ->assertSee('20/20')
             ->assertDontSee('17/20');
@@ -299,7 +321,7 @@ class StageFourFleetTest extends TestCase
             ->assertSeeInOrder(['Asientos de la flota', '8', 'Las que se pueden programar']);
 
         $reviewer = $this->superAdmin();
-        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index'))
+        $this->actingAs($reviewer)->get(route('admin.fleet-compliance.index', ['tab' => 'approved']))
             ->assertOk()
             ->assertSee('Capacidad de las unidades habilitadas: 8 plazas')
             ->assertSee('Faltan 3 chalecos')
